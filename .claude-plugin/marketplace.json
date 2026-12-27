@@ -1,12 +1,12 @@
 {
   "name": "kvasir",
-  "description": "Eleven skills for building software you can rely on, also if you have never built any",
+  "description": "Thirteen skills for building software you can rely on, also if you have never built any",
   "owner": { "name": "Teerth Purohit" },
   "plugins": [
     {
       "name": "kvasir",
       "source": "./",
-      "description": "Build, frontend, backend, database, security, code-quality, code-review, debug, ship, video and handoff skills, plus a small code watcher"
+      "description": "Build, frontend, backend, database, security, code-quality, code-review, yama, shani, debug, ship, video and handoff skills, plus a small code watcher"
     }
   ]
 }

@@ -86,9 +86,12 @@ create function invoice_total_sync() returns trigger language plpgsql as $$
 begin new.total_new := new.total::numeric(12,2); return new; end $$;
 create trigger invoice_total_sync before insert or update on invoice
   for each row execute function invoice_total_sync();
--- backfill, add indexes and constraints, move code to total_new, then drop trigger and old column
+-- 1. backfill, add indexes and constraints   2. code reads total_new and still writes total
+-- 3. code writes both   4. drop the trigger, and: alter table invoice alter column total drop not null
+-- 5. code stops writing total   6. drop total in a later release
 ```
-**Rename.** A rename breaks running code at once. Add the new name, keep both as above, drop the old
+In this order. While the trigger is there, a value written only to `total_new` is overwritten without an error.
+**Rename.** A rename breaks running code at once. Add the new name, keep both in the six steps above, drop the old
 later. If only the reader differs, a view or a column alias is cheaper.
 **Drop.** Confirm no reader, export the data, then drop in a later release than the code change.
 

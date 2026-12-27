@@ -14,6 +14,9 @@ Give each an example answer, and accept "you decide":
 
 Then say it back in three lines: what it is, the first version, what is left out for now. Get a yes.
 
+**"Don't ask me, just build it"?** Then choose. Put every guess about their business (how long a haircut takes, opening
+hours, prices) in the settings file with the word "guess" beside it, and start your report with that list.
+
 If a ready-made tool does the job (a form, a shared sheet, a shop system), say so first. Not building is sometimes
 the best answer.
 
@@ -25,16 +28,41 @@ What the person or project already uses wins. Otherwise:
 |---|---|---|
 | A page with information | Plain HTML and CSS, or Astro when there are many pages | Nothing to maintain, free hosting |
 | A tool in the browser, nothing saved for others | Vite, React, TypeScript | One folder, no server |
-| Accounts, saved data, several users | Next.js, TypeScript, Supabase (login, database and files) | One project, one language, free to start |
-| Mostly forms, tables and an admin screen, or they know Python | Django | Login and admin come with it |
+| Something that remembers, for one person or a few | Python with FastAPI and SQLite, the page in TypeScript with Vite and React | One program to start, one file of data, runs at home or on a small server |
+| Accounts, saved data, many users | The same with Postgres; Supabase for login, database and files | Free to start, nothing to rewrite later |
+| Mostly forms, tables and an admin screen | Django | Login and admin come with it |
 | A phone app | First ask whether a web app on the home screen is enough. If not: Expo (React Native) | One code for both phones |
 | A job that runs by itself, or a small script | Python with uv | Little code |
 | A program for the terminal | Python or Go | Go gives one file to hand out |
 | Something that answers with AI | The app above plus `backend/references/ai-features.md` | The key stays on the server |
 
-- One language, one project, one database. No microservices, no Kubernetes, no second framework.
+- **House preference: the backend is Python,** the page TypeScript. The owner can read it and set it up, and the libraries for
+  data and AI are there. A project that has a backend, or a person who knows another language, beats this.
+- One project, one database, one start command. No microservices, no Kubernetes, no second framework.
+- What the owner may want to change (limits, wording, models, prompts) goes in settings or data files, not into the code.
 - Popular and well documented beats new. Look up the current version and the official way to start; do not trust memory.
 - Tell them in one sentence what you chose and what it costs. Do not hold a lecture on alternatives.
+
+## The folders of such an app
+
+One that worked for a small Python app with a web page. Leave out what it does not need yet:
+
+```
+server/__main__.py     starts it: settings, database update, one port for page and API
+server/config.py       reads .env once, into one typed object
+server/routes/         the addresses. Each checks its input, calls one function, answers
+server/<things>.py     what the app does: bookings.py, clients.py
+server/rules/          sums and decisions on plain values, no database: easy to test
+server/rules.toml      limits, words and lists the owner may change
+server/migrations/     001_first.sql, 002_...: never edited after they ran
+server/ai/tasks/       one file for each AI task, if there are any
+web/src/pages/         one file for each page
+web/src/parts/  ui/    pieces several pages share, and plain buttons, fields, dialogs
+tests/  samples/       tests, and invented data that also fills the demo
+data/  .env            the owner's data and keys. In .gitignore from the first minute
+```
+
+Four commands in the README: set up, start, demo (sample data, another port, never the real file) and check.
 
 ## Build it in this order
 

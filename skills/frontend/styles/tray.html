@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tray: a training diary</title>
+<!--
+  TRAY. White cards lie in soft grey trays, so the title stands outside the data. One very large figure, one bar at full strength
+  among pale ones, records that look like things you know (a tile, a name, a time) grouped by day. Friendly, for daily private use.
+  Keep:   title in the tray and content in the card, one strong mark for each chart, round but not everything a pill.
+  Change: the grey (give it a little of your colour), the tiles, what the calendar counts.
+  Leave out: greetings, upgrade boxes, a small chart that answers nothing.
+-->
+<style>
+@font-face { font-family: Figtree; src: url(fonts/figtree.woff2); font-weight: 300 900; }
+:root {
+  color-scheme: light;
+  --page: #f7f8f6; --tray: #eaedea; --card: #fff; --ink: #17211c; --ink-2: #56625b; --edge: #e3e7e3;
+  --run: #c9421f; --swim: #0c7f8c; --ride: #b07400;
+  --pale: 22%; --tint: 14%;
+}
+[data-theme=dark] { color-scheme: dark; --page: #0c1a14; --tray: #162720; --card: #20352c; --ink: #edf3ee; --ink-2: #a9b8af; --edge: #33423b; --run: #f07a55; --swim: #4fb6c2; --ride: #dba63e; --pale: 34%; --tint: 24%; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 16px/1.45 Figtree, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-2); font-size: 14px; }
+:focus-visible, .day:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.unseen { position: absolute; opacity: 0; pointer-events: none; }
+.shell { max-width: 1320px; margin: auto; padding: 20px clamp(12px, 2.4vw, 32px) 48px; }
+header { display: flex; align-items: center; gap: 24px; margin-bottom: 20px; } header strong { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+nav { display: flex; gap: 4px; } nav a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; color: inherit; font-weight: 500; text-decoration: none; } nav a[aria-current] { background: var(--ink); color: var(--page); }
+.press { margin-left: auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: var(--page); font: 600 16px Figtree; cursor: pointer; }
+.trays { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-areas: "week list" "month list"; gap: 16px; align-items: start; }
+.tray { background: var(--tray); border-radius: 22px; padding: 6px; min-width: 0; } .week { grid-area: week; } .month { grid-area: month; } .list { grid-area: list; }
+.tray > h2, .tray > div:first-child { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 600; padding: 10px 14px 12px; } .tray h2 { font-size: 16px; }
+.card { background: var(--card); border-radius: 17px; padding: 22px; }
+.big { font-size: clamp(64px, 7.4vw, 104px); font-weight: 700; line-height: .95; letter-spacing: -.045em; font-variant-numeric: proportional-nums; } .big small { font-size: .3em; letter-spacing: 0; font-weight: 600; margin-left: .25em; }
+.days { display: flex; gap: 8px; margin-top: 24px; padding: 0; border: 0; min-width: 0; }
+.day { flex: 1; text-align: center; font-size: 14px; color: var(--ink-2); cursor: pointer; } .day div { height: 150px; display: flex; align-items: end; margin-bottom: 8px; }
+.day i { width: 100%; min-height: 4px; border-radius: 9px; background: color-mix(in oklab, var(--run) var(--pale), var(--card)); box-shadow: inset 0 0 0 1.5px var(--run); transition: background-color 160ms; }
+.day:has(:checked) { color: var(--ink); font-weight: 700; } .day:has(:checked) i { background: var(--run); }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } .grid > * { display: grid; place-items: center; aspect-ratio: 1.5; color: inherit; text-decoration: none; border-radius: 9px; font-size: 14px; background: color-mix(in oklab, var(--run) var(--p, 0%), var(--card)); }
+.grid span { color: var(--ink-2); } .grid .full { color: #fff; font-weight: 700; } [data-theme=dark] .grid .full { color: #17211c; }
+.list ul { list-style: none; padding: 0; } .list h3 { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 14px 0 4px; } .list h3:first-child { padding-top: 0; }
+li { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; min-height: 64px; } li b { font-weight: 600; } li div:last-child { text-align: right; }
+.tile { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: var(--kind); background: color-mix(in oklab, var(--kind) var(--tint), var(--card)); } .tile svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.run { --kind: var(--run); } .swim { --kind: var(--swim); } .ride { --kind: var(--ride); }
+@media (max-width: 760px) { .trays { grid-template-columns: minmax(0, 1fr); grid-template-areas: "week" "list" "month"; } .card { padding: 18px 16px; } .shell { padding-bottom: 104px; } .days { gap: 6px; } .grid > * { aspect-ratio: .9; }
+  nav { position: fixed; z-index: 1; inset: auto 12px max(12px, env(safe-area-inset-bottom)); justify-content: space-between; padding: 6px; border-radius: 28px; background: var(--card); box-shadow: 0 8px 28px rgb(10 25 18 / .22), 0 0 0 1px var(--edge); } nav a { padding: 0 14px; } }
+</style>
+<div class="shell">
+  <header><strong>Stride</strong><nav aria-label="Pages"><a href="#" aria-current="page">Week</a><a href="#">Diary</a><a href="#">Routes</a><a href="#">Shoes</a></nav><button class="press">Add a session</button></header>
+  <main class="trays">
+    <section class="tray week"><div><h2 id="name" aria-live="polite"></h2><span class="muted">30 Nov to 6 Dec</span></div><div class="card"><p class="big" id="big"></p><p id="note"></p>
+      <fieldset class="days" id="days"><legend class="unseen">Day</legend></fieldset></div></section>
+    <section class="tray month"><div><h2>November</h2><span class="muted">118 km, 16 days out</span></div><div class="card grid" id="grid"></div></section>
+    <section class="tray list"><h2>Sessions</h2><div class="card"><h3>Today</h3><ul><li class="run" data-k="run"><div><b>Easy run by the river</b><p class="muted">07:10, 48 minutes</p></div><b>8.2 km</b></li></ul>
+      <h3>Yesterday</h3><ul><li data-k="swim"><div><b>Pool, technique</b><p class="muted">18:30, 40 minutes</p></div><b>1.4 km</b></li><li data-k="run"><div><b>Short run home</b><p class="muted">17:05, 26 minutes</p></div><b>4.6 km</b></li></ul>
+      <h3>Wednesday 2 December</h3><ul><li data-k="run"><div><b>Hills with Amara</b><p class="muted">06:50, 71 minutes</p></div><b>11.3 km</b></li></ul>
+      <h3>Tuesday 1 December</h3><ul><li data-k="ride"><div><b>To work and back</b><p class="muted">08:05, 52 minutes</p></div><b>17.8 km</b></li><li data-k="run"><div><b>Lunch run</b><p class="muted">12:40, 41 minutes</p></div><b>7.3 km</b></li></ul></div></section>
+  </main>
+</div>
+<script>
+const $ = (id) => document.getElementById(id), week = [['Mon', 0], ['Tue', 7.3], ['Wed', 11.3], ['Thu', 4.6], ['Fri', 8.2]], full = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], usual = [5.1, 6.4, 8.8, 4.9, 6]
+$('days').insertAdjacentHTML('beforeend', week.map(([d, km], i) => `<label class="day"><input class="unseen" type="radio" name="day" value="${i}" aria-label="${full[i]}"><div><i style="height:${km / 11.3 * 100}%"></i></div>${d}</label>`).join(''))
+function show(i) {
+  const km = week[i][1], less = usual[i] - km
+  $('name').textContent = i === 4 ? 'Today' : full[i]; $('big').innerHTML = km ? `${km}<small>km</small>` : 'Rest'
+  $('note').textContent = km ? `${Math.abs(less).toFixed(1)} km ${less > 0 ? 'less' : 'more'} than a usual ${full[i]}` : 'No run on this day'
+}
+$('days').addEventListener('change', (e) => show(+e.target.value)); document.querySelectorAll('[name=day]')[4].checked = true; show(4)
+const km = [6, 0, 9, 0, 4, 0, 12, 7, 0, 5, 0, 8, 0, 14, 0, 6, 0, 9, 0, 0, 11, 5, 0, 7, 0, 4, 0, 6, 5, 0]
+$('grid').innerHTML = '<span></span>'.repeat(6) + km.map((n, i) => n ? `<a href="#" class="${n > 8 ? 'full' : ''}" style="--p:${n > 8 ? 100 : n * 6}%" aria-label="${i + 1} November, ${n} km">${i + 1}</a>` : `<span>${i + 1}</span>`).join('')
+const icons = { run: '<path d="M3 17h13l5-3-6-3-4-6-3 2 1 3-6 2z"/><path d="M3 20h17"/>', swim: '<circle cx="17" cy="7" r="2"/><path d="M5 11l6-4 5 5M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>', ride: '<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8H8M15 8l1-3h2"/>' }
+for (const li of document.querySelectorAll('[data-k]')) { li.className = li.dataset.k; li.insertAdjacentHTML('afterbegin', `<span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24">${icons[li.dataset.k]}</svg></span>`) }
+const theme = () => (document.documentElement.dataset.theme = location.hash.slice(1) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+theme(); addEventListener('hashchange', theme)
+</script>

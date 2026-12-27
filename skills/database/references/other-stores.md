@@ -57,6 +57,14 @@ The basics are in `SKILL.md`. Also:
 - Good for one app on one machine with its own disk: tools, phones, small sites, tests of SQLite itself. Not on a
   network drive, and not on a host whose disk is wiped at each deploy.
 - One writer at a time. Several processes that write all day are a sign to move to Postgres.
+- No exclusion constraint. "Two bookings never overlap" is a trigger, and a second one like it `before update` (with
+  `and id <> new.id`):
+  ```sql
+  create trigger booking_no_overlap before insert on booking begin
+    select raise(abort, 'time_taken') where exists (
+      select 1 from booking where day = new.day and starts < new.ends and ends > new.starts);
+  end;
+  ```
 - `=` cares about capital letters, and `lower()`, `LIKE` and `NOCASE` only know A to Z. Dates are text: always the
   same format, in UTC.
 

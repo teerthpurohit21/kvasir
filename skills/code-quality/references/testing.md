@@ -30,6 +30,8 @@ The way to get the second: check **what comes out**, as a caller or user sees it
 - **How you start depends on the job.** A bug: a new test that fails for the reported reason. A changed wish: change the old
   test to the new rule and see it fail. A tidy-up: tests green before the first edit, and no new behaviour.
 - Before you write a test, name the change in the code that would make it fail. If you cannot, do not write it.
+- **Wrote the fix first? Run the new tests on the old code** (a second copy of the folder). Each has to fail there. One of 27 did
+  not: a deleted row's id had been given out again, so "the row is still there" was true of another row. Check what it holds.
 - Always test: money, permissions, data changes, anything that sends or deletes, the second run, and every bug you fix.
 - **Go in by the door the user takes.** A helper that sets the account, the role or the match itself jumps over the code that
   chooses it. "Import twice adds nothing" was green through such a helper, and doubled every total for a real person.

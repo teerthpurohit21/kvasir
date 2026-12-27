@@ -36,6 +36,6 @@ test("reports what is wrong", { skip: !chrome && "Chrome is not installed" }, ()
 });
 
 test("stays quiet about a good page", { skip: !chrome && "Chrome is not installed" }, () => {
-  assert.equal(check(`${rows("text-align:right").replace("<td>x", '<td><svg width="9" height="9"><circle r="4"/></svg>')}${button}<svg width="20" height="20"><path d="M0 0h9"/></svg><a href="#" style="position:absolute;clip-path:inset(50%);overflow:hidden;width:9px">Skip to the content</a><p>Read <a href="#">the guide</a> first.</p>`,
+  assert.equal(check(`${rows("text-align:right").replace("<td>x", '<td><svg width="9" height="9"><circle r="4"/></svg>')}${button}<div style="width:40px;overflow:hidden"><img width="90" alt=""></div><svg width="20" height="20"><path d="M0 0h9"/></svg><a href="#" style="position:absolute;clip-path:inset(50%);overflow:hidden;width:9px">Skip to the content</a><p>Read <a href="#">the guide</a> first.</p>`,
     ":root{--color-accent:#1c1b22;--color-spent:#3b3a8f;--color-info:var(--color-accent)}", 500), "clean");
 });

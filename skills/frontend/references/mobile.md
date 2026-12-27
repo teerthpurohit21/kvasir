@@ -13,8 +13,9 @@
 - Fields: right `type`, `inputmode`, `enterkeyhint`, `autocomplete`; `autocapitalize="none"` for codes and user
   names; text of at least 16px, or iOS zooms in.
 - The keyboard covers half the screen: the field and its button must stay visible.
-- **Try it on a real phone** over the local network (server on `0.0.0.0`). A desktop emulator does not show the
-  keyboard, safe areas, stuck hover or a slow graphics chip. If you did not, say so.
+- **Try it on a real phone** over the local network (server on `0.0.0.0`). Such an address has no https, so
+  `crypto.randomUUID()`, camera, location and the clipboard are missing there and work on `localhost`.
+  A desktop emulator does not show the keyboard, safe areas, stuck hover or a slow graphics chip. If you did not, say so.
 
 ## A phone app, any framework
 

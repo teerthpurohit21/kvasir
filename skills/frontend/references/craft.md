@@ -29,7 +29,7 @@ The product's own tokens beat every number here. Use these where it has none.
 
 - A button with an icon takes 2px less padding on the icon side.
 - A play triangle shifts about 1px toward its point.
-- Text that sits low in a pill: put `text-box: trim-both cap alphabetic` on the label element.
+- A label looks too low in its pill: trim the empty space of the line (`text-box: trim-both cap alphabetic`).
 - Icon beside multi-line text aligns to the first line, not the middle of the block.
 - Check by looking at the screenshot. Equal numbers can still look unequal.
 
@@ -82,6 +82,7 @@ p { text-wrap: pretty; }
 ## Numbers and dates
 
 - Format with `Intl`, never by joining strings. One format per kind across the product.
+- After `tabular-nums` look at the comma and the point: some fonts widen them too, and the amount falls apart.
 - Money keeps its currency and fixed decimals in a column. Large counts in full in tables (12,480), short on
   cards only (12.5k) with the full value on hover and focus.
 - One date helper for the whole product, with the zone stated. A month as a word cannot be misread:
@@ -124,8 +125,8 @@ lightness in OKLCH; chroma peaks mid-ramp. Components use role tokens, never raw
 ```
 
 - Dark is not the light ramp reversed: raise surfaces by getting lighter, lower accent chroma, recheck pairs.
-- Set `color-scheme: light dark` to match, so native controls and scrollbars follow. Use one switching method
-  (class or media query), not both.
+- Set `color-scheme: light` on `:root` and `color-scheme: dark` on `.dark`, so that native controls and scrollbars follow the page
+  and not the system. Use one switching method (class or media query), not both.
 - Tint neutrals slightly toward the brand hue. On a coloured ground, secondary text is that hue, not grey.
 
 ## Contrast

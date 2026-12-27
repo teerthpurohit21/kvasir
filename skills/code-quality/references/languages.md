@@ -49,8 +49,14 @@ need: Python, TypeScript, Go, Rust, Java, Kotlin, C#, Swift, PHP, Ruby, C and C+
 - Read the documentation for the installed version. Do not trust memory for names and options.
 - An unknown package name: look it up first. Models invent names, and attackers register them.
 
+**Moving code to another language**
+- First record what the old code answers: many inputs, odd ones included, saved to a file. Move it as it is, faults too, and
+  compare until all answers match. Fix the faults only then, one by one, each with a test. Doing both at once hides new faults.
+- Open a copy of real old data with the new program and compare the figures, before the old program goes.
+
 **Text from people**
 - Compare and store it in one Unicode form (NFC), or two names that look the same do not match.
+- Text out of a PDF holds joined letters such as "ﬁ". Bring it to NFKC before you search or compare.
 - Cut and count by visible characters (`Intl.Segmenter` in JavaScript), or an emoji is split in half. Sort names with the user's
   language (`Intl.Collator`), not by code number.
 
@@ -68,12 +74,18 @@ need: Python, TypeScript, Go, Rust, Java, Kotlin, C#, Swift, PHP, Ruby, C and C+
   failure cancels the rest, put a timeout on every outside wait, and re-raise `CancelledError`.
 - Threads for waiting, processes for heavy calculation.
 - `subprocess.run([...], check=True, timeout=...)` with a list, never `shell=True` with outside text.
-- `isdigit()` accepts characters that `int()` refuses. To allow only 0 to 9, use `re.fullmatch(r"[0-9]+", s)`.
+- Text from the world: `\d` and `isdigit()` accept digits of other scripts, so write `[0-9]`. `\w` leaves out the vowel signs
+  of Hindi and its relatives and cuts words in pieces. `re.ASCII` also narrows `\s`: a no-break space no longer counts.
+- `round()` rounds a half to the even digit: `round(2.5)` is 2. Money: `Decimal` with `ROUND_HALF_UP`, or whole cents.
+- A file from a bank or from Excel: try `utf-8-sig`, then the old code page. That one can fail as well.
 - Profile before you make it faster (`cProfile`, `py-spy`).
 - **Django:** `select_related` and `prefetch_related` stop a query per row. Writes to several tables go in one function with
   `transaction.atomic`. Start with your own user model; changing it later is painful. Send jobs with `transaction.on_commit`.
 - **FastAPI:** a return type or `response_model` on every route, so that internal fields cannot slip out. A blocking call inside
   an `async def` route stops everyone; use a plain `def` route for blocking libraries.
+  A model as `Query()` that forbids extra fields refuses every other query parameter beside it: put them into the model.
+  A dependency with `yield` finishes after the answer is sent, so a failed commit looks like a success. Commit before you
+  answer, or use `Depends(..., scope="function")` in versions that have it.
 
 ## TypeScript
 

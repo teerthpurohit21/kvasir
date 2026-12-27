@@ -26,7 +26,8 @@ description: Load first, before reading the diff, for "review this", "review the
 | A normal review | This file, plus the matching parts of `references/areas.md` |
 | A strict look at the design, an audit, "thermo-nuclear" | `code-quality` skill, `references/deep-quality.md` |
 | The code cleaned up ("deslop") | `code-quality` skill, `references/cleanup.md` |
-| Only security judged | `security` skill |
+| Only security judged | `shani` skill |
+| To know whether it really works, by running it | `yama` skill |
 | A PR body, a commit message, a PR opened | `references/pull-request.md` |
 | A bug found, not a change judged | The `debug` skill |
 
@@ -94,7 +95,7 @@ Stop polishing if an early step fails: a change that does the wrong thing does n
 4. **Is it safe?** Start where outside input comes in and follow it to a query, command, path, page or
    log. Check who may do this, on whose data. Look for secrets in code, logs and error text.
 5. **Does it hold up?** Two runs at once, a run stopped half way, a retry after a timeout, a full disk,
-   a slow or failing service, a hundred times the data. Look for missing limits, a query per row, and
+   a slow or failing service, a hundred times the data. Say which load you assume. Look for missing limits, a query per row, and
    leaked handles, tasks or processes.
 6. **How does it fail?** An error that is swallowed, replaced by a default or logged as success is
    worse than a crash. "Could not find out" must not come out as "none".
@@ -106,10 +107,10 @@ Stop polishing if an early step fails: a change that does the wrong thing does n
 
 Nobody has used it yet, so reading alone finds little. Three reviewers, one question each:
 
-1. **Are the results right?** List every promise in the request, the README and the plan, and try to break each one as a user
-   would, with small scripts on an empty database. The same input twice, one that overlaps, one with the identifying detail
-   missing. Every choice that a screen offers, then undo. Steps in an unusual order. Only half of the data there. Compare the
-   totals with ones you worked out by hand. Use the entry a person uses, not the project's test helpers.
+1. **Are the results right?** The `yama` skill. List every promise in the request, the README and the plan, and try to break
+   each one as a user would, with small scripts on an empty database. The same input twice, one that overlaps, one with the
+   identifying detail missing. Every choice that a screen offers, then undo. Steps in an unusual order. Only half of the data
+   there. Compare the totals with ones you worked out by hand. Use the entry a person uses, not the project's test helpers.
 2. **Is it built well?** The `code-quality` skill, `references/deep-quality.md`.
 3. **Does it look and feel like what was asked for?** The `frontend` skill, "Judge the look", with the user's own words about the
    look beside the screenshots. A reviewer who is told to look for faults will not mention that a screen is dull.
@@ -194,7 +195,7 @@ Report these once, together, and only where they cost the reader something:
 
 Write for a busy person who did not read the diff. Plain words, short sentences, no praise.
 
-1. **What this change does**, in two or three sentences a beginner can follow, and what you compared it with.
+1. **The change in short:** what is different now, so that a beginner can follow it, and what you compared it with.
 2. Findings, worst first, numbered in one list so the user can answer "fix 1 and 3":
 
    > 1. **Must fix** `src/orders/refund.rs:88`: a refund can be paid twice. If the payment service times

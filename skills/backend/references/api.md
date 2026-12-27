@@ -2,18 +2,38 @@
 
 The project's existing conventions beat this file. Write the request, response and errors before the code.
 
+## One endpoint, one job
+
+House rule. To change one thing you touch one endpoint, and nothing else can break by it.
+
+- An endpoint changes one thing and takes only what that needs: an id in the path and one or two fields. Settings are
+  `PUT /settings/currency` and `PUT /settings/name`, not one `PUT /settings` with everything. There, an old browser tab
+  that saves the name also writes back last week's currency.
+- An input that switches what it does (`mode`, `type`, a true or false) is two endpoints.
+- Each has its own input type, also when two look alike today. A shared one ties them together, and a field added for the
+  one appears in the other. Unknown fields are refused.
+- It checks the input, calls one function and answers. No endpoint calls another. What two of them need is one function below.
+- What must happen together or not at all is one thing: a transfer is one endpoint, not one for each side.
+- A screen that saves several things sends several requests and says which of them worked.
+- Test for each: it does its thing, and everything else reads the same before and after.
+- For what people may regret, every change returns a `change_id`, and one `POST /changes/{id}/undo` takes back any of them.
+- An undo looks first whether something it would put back was changed since, and then answers 409 and says what. Otherwise
+  it wipes out newer work.
+- No endpoint takes away what a person chose through another one. Saving a category does not end a pair they made by hand.
+- A list with filters is still one job. Flags that add other data to the answer are not.
+
 ## Resources
 
 - Plural nouns, ids in the path: `GET /v1/orders/{id}`. Nest one level at most.
 - An action that is not create, read, update or delete gets its own `POST /orders/{id}/cancel`.
-- `GET` never changes anything. `PUT` replaces, `PATCH` changes only the fields sent; say what `null` means.
+- `GET` never changes anything. `PUT` replaces one thing, `PATCH` changes only the fields sent; say what `null` means.
 - Return ids as strings, times as ISO 8601 with a zone, money as whole minor units with a currency.
 - Return an object, never a bare array, so fields can be added.
 - Accept a fixed list of input fields. Never copy the request body into a record.
 - Return ids over 9 quadrillion (2^53) as text, or JavaScript changes the last digits without an error.
 - Two people can edit one record: send the version you read with the write, and answer 409 when it moved.
-- Two sides built by two people or agents: write the contract (OpenAPI or a schema) first, change it first, generate
-  the types from it.
+- The page's types are generated from the server's schema (OpenAPI), and the project's check fails when they are out of
+  date. Two sides built by two people or agents: write and change that contract first.
 
 ## Errors
 
@@ -24,7 +44,9 @@ One shape everywhere:
            "details": [{"field": "seat", "problem": "taken"}]}}
 ```
 
-- Clients branch on `code`, people read `message`. No stack traces, SQL or internal names.
+- Clients branch on `code`, people read `message`. No stack traces, SQL, internal names or a library's own English ("Input
+  should be a valid integer"). Log where it failed, and say it in your words.
+- "Nothing was saved" is written only where the code knows it.
 - 400 malformed, 422 invalid values, 401 not signed in, 403 not allowed, 404 missing, 409 state conflict,
   429 too many (with `Retry-After`), 500 our bug, 503 try later.
 - Never send 200 with an error inside.

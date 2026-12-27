@@ -10,19 +10,22 @@ corrections, so most of them prevent a complaint that somebody has already made.
 
 **Order of authority.** The user's words in this task, then the product that already exists, then section 1 and the table
 in section 3, then the checks, then the reference files. A reference the user gives (screenshot, site, video) counts as their
-words: match it closely, including layout and colour. Everything here is a default they can overrule.
+words: match it closely, including layout and colour, but keep what they love in the product they have. Ask which screen that is.
+Everything here is a default they can overrule.
 
 **Pick the kind of surface first.** It settles most later arguments.
 
 - **Product screen:** people work in it. Goal: fast, familiar and calm, with a face of its own. The default and the usual case.
 - **Marketing page:** a visitor decides something. Goal: one clear offer with its own character.
 - **Reading page** (docs, article, help): people read or look something up. Goal: structure, search and a calm column of text.
+- A page where outsiders do one task (book, order, sign up) is a product screen with a headline that says what it is for.
 - A tool's landing page is marketing. A sign-in, pricing or keys page inside a product follows the product.
 
 **If the user has no design experience,** do not ask them to choose fonts or spacing. Ask who uses it, for what, and for one or
 two sites or apps they like. Decide the rest, or show two or three versions that differ in one named thing (layout, density,
-mood) with real content, and let them point. Nothing to match, or the user calls it dull? Open `references/new-look.md`: safe
-greys with one accent are correct and forgettable.
+mood) with real content, and let them point. Nothing to match? Seven finished looks are ready to be pointed at:
+`references/styles.md`. The user calls it dull, or you want your own direction: `references/new-look.md`. Safe greys with one
+accent are correct and forgettable.
 
 ## 1. House rules
 
@@ -38,7 +41,8 @@ greys with one accent are correct and forgettable.
    appears on click. Cut repeated facts, helper sentences, counters nobody uses and
    columns that can sit as a second line under the name.
 4. **Compact, with one thing that is big.** Small boxes and one-line rows, and per screen one figure or name that answers
-   its main question at three times the body size. No slogans and no row of equal big numbers.
+   its main question at three to six times the body size. No slogans, and no row of equal big numbers unless they are the parts of
+   one drawing or sum.
 5. **Use the whole window.** A product screen has no empty canvas on the left and right and no small card floating
    in the middle. A width limit belongs to prose and forms, not to the page. Tables span it, but a name and its
    amount stay close enough to read as one line.
@@ -61,7 +65,7 @@ greys with one accent are correct and forgettable.
     failed, blue is information, grey is not started. A tag has the same colour on every screen. Ask
     what the colour should be based on if it is not obvious.
 12. **Light by default for a new product,** unless the example is dark. A dark theme is a second full set
-    of colours to check, not a filter.
+    of colours, on a very dark ground of the product's own hue: `references/new-look.md`, section 5.
 
 ### Tables, details and flow
 
@@ -70,7 +74,7 @@ greys with one accent are correct and forgettable.
     last 30 days). A dropdown with many choices needs typing to search and its own scroll. Default the owner filter
     to the signed-in person, with an "everyone" choice.
 14. **If it looks clickable, it is.** Rows, names, counts and tags open something. A count opens the
-    list it counted.
+    list it counted, and a zero without a list is plain text.
 15. **Clicking a record opens a side panel** with the full profile in sections, beside the list. If
     the content does not fit well there, use a full page. Use a dialog for a short task, a stepped
     send or approve flow, or the full text of a message. Avoid tall fold-out sections inside rows.
@@ -111,7 +115,7 @@ greys with one accent are correct and forgettable.
 29. **Always show progress.** A loading state on every wait. Long jobs show live
     status, the queue, an estimate and Cancel, survive a closed tab, and cannot be started twice.
 30. **The screen updates itself.** After a save the row changes at once and rolls back with a message
-    if the save fails. No manual refresh button as a substitute.
+    if the save fails. No manual refresh button as a substitute. Whatever can be taken back offers Undo in that message.
 
 ### Words
 
@@ -154,6 +158,7 @@ greys with one accent are correct and forgettable.
    open.
 4. **Build in this order:** structure and data, spacing and alignment, type, colour, states, words,
    interaction, motion. Spacing before colour, because colour hides bad layout. A new look is decided before step 1.
+   In a first project this whole list comes after one path works (`build` skill).
 5. **Run the checks in section 4** across the whole change, not one corner.
 6. **Look at it in a browser** (section 6). Collect every fault, fix them together, look again. Three
    rounds is normally enough.
@@ -192,7 +197,8 @@ Fix the few faults, or say there are none.
 
 **Type**
 - App sizes: 13 to 16 for data and text, 12 for captions, 16 to 20 for section titles, 24 or more for the page title,
-  40 to 64 for the one key figure. Weights 400, 500 and 600. Prose lines stay under 75 characters.
+  40 to 100 for the one key figure, which may also be lighter or bolder. Weights 400, 500 and 600. Prose lines
+  stay under 75 characters.
 - Sentence case. `font-variant-numeric: tabular-nums` on figures. One number format per screen.
 - Never below 12px on desktop. Inputs are at least 16px on phones, or iOS zooms the page.
 
@@ -208,7 +214,8 @@ Fix the few faults, or say there are none.
 - *Loading:* a skeleton in the shape of the content, no jump when it lands.
 - *Empty:* what belongs here, why it is empty, and the button that fills it. "No matches" is a
   different message, with Clear filters.
-- *Error:* what failed, whether anything was saved, and Try again. Keep what the user typed.
+- *Error:* what failed, whether anything was saved (only if you know it), and Try again. Keep what the user typed. A task of
+  several steps goes on at the one that failed.
 - *Partial:* one failed section does not blank the page. A period that is still running or lacks data looks unfinished in
   every bar and total, and never wins a ranking or enters an average.
 - *Long and odd text:* a 60-letter name, one unbroken string, no photo, 0, 1 and 10,000 items.
@@ -227,6 +234,9 @@ Fix the few faults, or say there are none.
 - Real `button`, `a`, `label`, `table`, `dialog`. Every control has a name; icon buttons need one.
 - All of it works by keyboard, in reading order, with a visible focus ring. A dialog or panel takes
   focus, closes on Escape and gives focus back.
+- **An action can take its own row away** (sorted, deleted, filtered out). The focus then falls to the top of the page. Put it
+  on the row that moved up, else on the page's heading. A menu gives the focus back itself, a moment later: let it go first.
+- What pointing shows, focus shows too, also on a chart.
 - Saved, failed and loading messages reach screen readers through a live region.
 - Targets are 24px or more on desktop and 44px on touch.
 
@@ -256,9 +266,10 @@ Fix the few faults, or say there are none.
 
 ## 5. Signs of AI-made UI: remove on sight
 
-- Purple to blue gradients, gradient text, coloured glows, blurred blobs, decorative glass.
+- Near black with an indigo or violet accent, purple to blue gradients, gradient text, coloured glows, blurred blobs,
+  decorative glass.
 - A small label or pill above every heading, tracked capitals, 01 / 02 / 03 on things that are not
-  steps, one word of a headline in italics or another colour.
+  steps, one word of a headline in italics or another colour, facts strung together with middle dots.
 - Emoji or sparkles as icons, icons from mixed sets, an arrow after every link.
 - Identical cards of icon, title and vague line. A row of big numbers with tiny labels.
 - Rounded boxes with a coloured stripe on one edge, one soft shadow under everything, pills everywhere.
@@ -288,14 +299,16 @@ browser tool available; do not ask the user to look for you.
 3. Open the exact screen the user complained about, at their window size, and compare it with their
    screenshot and with the screen it should match, side by side.
 4. Do the whole task by mouse, then by keyboard: sort, filter, open, edit, save, go back, reload.
-   Check that the saved value survives a reload.
+   Check that the saved value survives a reload. Then work through three rows of a list without touching the mouse.
 5. Force the states by intercepting requests: slow, empty, failed. Then one believable worst record: a long
    hyphenated name, an unbroken email, emoji, another script, no photo, a count of exactly 1 and of 10,000.
-6. Take screenshots at the four widths and look at each one. Read the console and network panels: no
-   errors, no repeated or chained requests. Time the first load and a second one.
-7. Run `scripts/check-page.js` in each screen at desktop and phone width (`page.evaluate` with the file's text, or paste it
-   into the console). Fix or explain every line: sideways scroll, cut text, missing names, small targets, ragged amounts,
-   a button in the colour of the data. Contrast it does not measure; do that apart.
+6. Take screenshots at the four widths and look at each one, also at full size: a long page made small hides small text.
+   Read the console and network panels: no errors, no repeated or chained requests. Time the first load and a second one.
+7. Wait until nothing moves (`document.getAnimations()`), then run `scripts/check-page.js` in each screen at desktop and phone
+   width (`page.evaluate` with the file's text, or paste it into the console). Fix or explain every line: sideways scroll,
+   cut text, missing names, small targets, ragged amounts, a button in the colour of the data. It does not see words
+   that touch, spill out of their box or are broken in the middle: look for those in the pictures, also at 768 and 1024.
+   Contrast it does not measure; do that apart. No findings on a page that did not load is not a pass.
 8. If it is deployed, check the deployed page too. Pushed is not the same as live.
 9. **Leave it running and give the exact link,** with two or three things to click and what they
    should see. Do it unprompted.
@@ -320,6 +333,7 @@ Paths are relative to this folder. Open only what the task needs.
 | Open | When |
 |---|---|
 | `references/new-look.md` | A new product with nothing to match, a redesign, or "dull", "flat", "make it modern", "make it interactive". |
+| `references/styles.md` | A new product without references, "what could it look like?", "show me some styles", or one of the looks by name: Line, Stage, Sum, Night, Tray, Till, Poster. |
 | `references/craft.md` | Laying out or polishing a screen: type, spacing, colour, tokens, forms, tables, states, words, accessibility. |
 | `references/motion.md` | Adding, fixing or reviewing anything that moves, including drag. |
 | `references/marketing.md` | A landing, company, product or shop page, or matching a reference site or video. |

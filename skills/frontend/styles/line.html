@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line: a shop's book</title>
+<!--
+  LINE. Everything hangs from one heavy line, the way the letters of a Hindi word hang from their headline.
+  Keep:   the line across the window, the mark and the tab that hang from it, months that hang and open, sheets with a line on top.
+  Change: the mark (your own word, in your users' script), the ground, the kinds and their colours, what one column stands for.
+  Solid is settled. Hatched can still change.
+-->
+<style>
+@font-face { font-family: "Anek Latin"; src: url(fonts/anek-latin.woff2); font-weight: 100 800; font-stretch: 75% 125%; }
+:root {
+  color-scheme: light;
+  --page: #f0f5ec; --surface: #fff; --edge: #d3ddcf; --control: #6c7f74;
+  --ink: #0f2a20; --ink-2: #465a50; --rule: #0f2a20;
+  --press: #0e5a40; --on-press: #fff;                              /* controls only, never a kind of money */
+  --goods: #d4287a; --running: #d96e00; --left: #187fc4;           /* one fixed colour for each kind */
+  --goods-soft: #fbdbe8; --running-soft: #ffe2b8; --left-soft: #d2e8f8;
+}
+[data-theme=dark] {                                                /* the same cloth at night: green, flat, less light in the dyes */
+  color-scheme: dark;
+  --page: #0d1a14; --surface: #13241c; --edge: #243b2f; --control: #7f978a;
+  --ink: #e8f0e3; --ink-2: #a2b5a8; --rule: #cfdccb;
+  --press: #86cfa6; --on-press: #0b1d15;
+  --goods: #d2528a; --running: #d48a34; --left: #4796c8;
+  --goods-soft: #3a1f2d; --running-soft: #382a15; --left-soft: #173140;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 16px/1.45 "Anek Latin", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.wide { font-stretch: 122%; font-weight: 700; letter-spacing: -.02em; }
+.muted { color: var(--ink-2); font-size: 14px; }
+.shell { max-width: 1400px; margin: auto; padding-inline: clamp(16px, 3.7vw, 53px); }
+:focus-visible, .month:has(:focus-visible) .bar { outline: 3px solid var(--press); outline-offset: 2px; }
+.unseen { position: absolute; opacity: 0; pointer-events: none; }
+
+header { border-top: 5px solid var(--rule); }
+header .shell { display: flex; align-items: start; gap: 28px; }
+.mark { flex: none; width: 107px; margin: -5px 12px 0 0; fill: var(--rule); }
+nav { display: flex; min-width: 0; overflow-x: auto; }
+nav a { padding: 12px 14px; color: inherit; font-weight: 500; text-decoration: none; white-space: nowrap; }
+nav a[aria-current] { background: var(--rule); color: var(--page); border-radius: 0 0 8px 8px; }
+.press { margin: 10px 0 0 auto; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--press); color: var(--on-press); font: 600 16px "Anek Latin"; white-space: nowrap; cursor: pointer; }
+h1 { font-size: clamp(34px, 4.6vw, 60px); line-height: 1; margin-top: clamp(28px, 4vw, 52px); }
+
+.year { position: relative; display: flex; gap: 4px; height: 410px; margin-top: 128px; border-top: 5px solid var(--rule); }
+.month { position: relative; flex: 1 1 0; min-width: 0; cursor: pointer; }
+.month span { position: absolute; bottom: 100%; padding-bottom: 12px; font-size: 14px; color: var(--ink-2); }
+.month:has(:checked) span { color: var(--ink); font-weight: 700; }
+.bar { display: grid; gap: 3px; border-radius: 0 0 8px 8px; overflow: hidden; }
+.bar i { background: var(--kind); }
+.goods { --kind: var(--goods); --soft: var(--goods-soft); } .running { --kind: var(--running); --soft: var(--running-soft); } .left { --kind: var(--left); --soft: var(--left-soft); }
+.open-end i, .pencil { background: repeating-linear-gradient(-45deg, var(--kind) 0 2px, var(--soft) 2px 6px); box-shadow: inset 0 0 0 1.5px var(--kind); }
+.panel { position: relative; flex: 0 0 42%; margin-left: -4px; view-transition-name: panel; }
+.panel svg { position: absolute; width: 56px; height: 100%; }
+.panel svg .goods, .panel svg .running, .panel svg .left { fill: var(--soft); }
+.taken { position: absolute; bottom: 100%; left: 68px; padding-bottom: 10px; }
+.taken b, .part b { display: block; font-size: clamp(28px, 3vw, 42px); line-height: 1.05; }
+.part { margin-left: 55px; padding: 0 28px 0 13px; background: var(--soft); display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+.part em { font-style: normal; font-size: 28px; }
+
+.sheets { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; align-items: start; margin-block: 56px; }
+.sheet { min-width: 0; background: var(--surface); border-top: 4px solid var(--rule); border-radius: 0 0 14px 14px; padding: 16px 24px 12px; }
+h2 { font-size: 20px; margin-bottom: 8px; }
+.sheet ul { list-style: none; padding: 0; }
+.sheet li { display: grid; grid-template-columns: 9em 1fr 6em; gap: 16px; align-items: center; min-height: 48px; border-top: 1px solid var(--edge); }
+.sheet li b { text-align: right; font-weight: 600; }
+.track { position: relative; height: 12px; } .track i { display: block; height: 100%; background: var(--goods); border-radius: 0 3px 3px 0; }
+.track::after { content: ""; position: absolute; left: var(--usual); top: -5px; height: 22px; width: 3px; background: var(--ink); }
+.due li { grid-template-columns: 4em 1fr 6em; }
+
+@media (max-width: 900px) {
+  header .shell { flex-wrap: wrap; gap: 12px; } nav { order: 3; width: 100%; } nav a { padding-inline: 12px; } nav a[aria-current] { border-radius: 8px; }
+  .year { flex-wrap: wrap; height: auto; margin-top: 44px; gap: 3px; } .month span { font-size: 12px; } .month { height: 400px; }
+  .panel { flex-basis: 100%; order: 1; margin: 0; } .panel svg { display: none; } .taken { position: static; padding: 16px 0 10px; } .part { margin-left: 0; min-height: 84px; }
+  .sheets { grid-template-columns: minmax(0, 1fr); } .sheet { padding-inline: 16px; } .sheet li { grid-template-columns: 1fr 5.5em; } .due li { grid-template-columns: 3.6em 1fr 5.5em; } .track { display: none; }
+}
+::view-transition { pointer-events: none; } ::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+</style>
+
+<header><div class="shell">
+  <svg class="mark" viewBox="-42 -1282 4725 2030" role="img" aria-label="Dukaan"><path d="M657 -1061H1194L1179 -1282H641ZM1023 -1136H735V-935L1023 -935ZM-25 -1061H1210L1195 -1282H-42ZM730 -757 1023 -688V-1140H730ZM1041 -519H745V-239L768 -202L811 144H1099L1041 -226ZM583 -291Q487 -291 435 -336Q383 -382 383 -474V-489Q383 -597 451 -646Q520 -695 683 -695Q763 -695 848 -691Q934 -688 1023 -680V-884Q908 -901 801 -910Q695 -920 593 -920Q335 -920 208 -816Q81 -713 81 -491V-467Q81 -326 134 -234Q188 -141 286 -95Q384 -49 518 -49Q617 -49 687 -73Q758 -98 798 -142L759 -337Q727 -315 684 -303Q641 -291 583 -291ZM496 296H211Q290 518 441 633Q592 748 833 748Q1042 748 1141 661Q1241 573 1241 418V407Q1241 264 1154 177Q1068 90 892 90Q823 90 767 100Q711 111 662 131L639 352Q689 333 739 321Q788 309 839 309Q911 309 941 336Q971 363 971 411V417Q971 470 935 499Q899 527 821 527Q704 527 627 469Q550 411 496 296ZM1127 -1061H2901L2886 -1282H1111ZM1238 -510Q1238 -312 1327 -218Q1416 -124 1580 -124Q1660 -124 1715 -145Q1770 -166 1803 -206Q1837 -246 1852 -302H1883L1869 -489Q1855 -431 1812 -398Q1768 -365 1693 -365Q1613 -365 1576 -401Q1539 -436 1539 -520V-538Q1539 -619 1576 -656Q1612 -694 1691 -694Q1714 -694 1734 -691Q1754 -689 1774 -685L1757 -911Q1726 -921 1688 -926Q1651 -931 1606 -931Q1425 -931 1331 -835Q1238 -739 1238 -540ZM2780 -542Q2780 -734 2697 -832Q2614 -931 2452 -931Q2373 -931 2317 -908Q2261 -886 2225 -844Q2189 -803 2172 -745H2142L2156 -559Q2170 -621 2215 -655Q2260 -689 2330 -689Q2408 -689 2443 -650Q2478 -611 2478 -532V-517Q2478 -435 2445 -398Q2411 -361 2335 -361Q2311 -361 2291 -364Q2271 -367 2250 -371L2268 -143Q2297 -133 2335 -129Q2372 -124 2418 -124Q2601 -124 2690 -219Q2780 -314 2780 -515ZM2161 -1137H1864V-1H2161ZM3285 0V-1136H2987V0ZM3464 -1061 3448 -1282H2808L2824 -1061ZM4503 -1136H4206V0H4503ZM4145 -1061H4683L4667 -1282H4129ZM4583 -1061 4567 -1282H3365L3381 -1061ZM4325 -795H3763V-556H4325ZM3621 -225H3871V-795H3614L3476 -701Q3484 -608 3503 -525Q3523 -442 3553 -367Q3583 -292 3621 -225Z"/></svg>
+  <nav aria-label="Pages"><a href="#" aria-current="page">Year</a><a href="#">Sales</a><a href="#">Stock</a><a href="#">Bills</a></nav>
+  <button class="press">Add a sale</button>
+</div></header>
+<main class="shell">
+  <h1 class="wide" id="name" aria-live="polite"></h1>
+  <fieldset class="year" id="year" style="border-inline:0;border-bottom:0;padding:0"><legend class="unseen">Month</legend>
+    <div class="panel" id="panel"></div></fieldset>
+  <div class="sheets">
+    <section class="sheet"><h2 class="wide">What sold best in November</h2><ul id="best"></ul><p class="muted" style="padding-block:8px">The mark shows a usual month.</p></section>
+    <section class="sheet due"><h2 class="wide">Still to pay</h2><ul>
+      <li><span class="muted">3 Dec</span>Rent<b>₹18,000</b></li><li><span class="muted">5 Dec</span>Grain market<b>₹41,250</b></li>
+      <li><span class="muted">9 Dec</span>Electricity<b>₹3,180</b></li><li><span class="muted">12 Dec</span>Oil and spices<b>₹12,600</b></li></ul></section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), rupees = (n) => '₹' + n.toLocaleString('en-IN')
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const data = [[182, 34, 41], [176, 34, 38], [191, 36, 47], [188, 41, 36], [170, 36, 22], [164, 35, 31], [172, 38, 40], [195, 36, 52], [189, 36, 49], [246, 44, 88], [228, 40, 71], [118, 34, 29]]
+const kinds = [['goods', 'Goods'], ['running', 'Rent and wages'], ['left', 'Left for you']], tall = 390 / 378, last = 11
+$('panel').insertAdjacentHTML('beforebegin', data.map((d, i) => `<label class="month"><input class="unseen" type="radio" name="month" value="${i}" aria-label="${names[i]}"><span>${months[i]}</span>
+  <div class="bar ${i === last ? 'open-end' : ''}">${d.map((n, k) => `<i class="${kinds[k][0]}" style="height:${n * tall}px"></i>`).join('')}</div></label>`).join(''))
+function show(i) {
+  const d = data[i], sum = d[0] + d[1] + d[2], so = i === last ? ' so far' : ''
+  $('name').textContent = names[i] + (so || ' 2026')
+  const rows = [170, 105, 105]
+  let a = 0, b = 0
+  const joins = d.map((n, k) => { const [a0, b0] = [a, b]; a += n * tall + 3; b += rows[k] + 3; return `<path class="${kinds[k][0]}" d="M0 ${a0}L56 ${b0}V${b - 3}L0 ${a - 3}Z"/>` })
+  $('panel').innerHTML = `<div class="taken"><strong>Taken${so}</strong><b class="wide">${rupees(sum * 1000)}</b></div><svg aria-hidden="true">${joins.join('')}</svg>` + d.map((n, k) =>
+    `<div class="part ${kinds[k][0]}" style="height:${rows[k]}px"><div><strong>${kinds[k][1]}</strong><b class="wide">${rupees(n * 1000)}</b></div><em class="wide">${Math.round(n / sum * 100)}%</em></div>`).join('')
+  $('panel').previousElementSibling && document.querySelectorAll('.month')[i].after($('panel'))
+}
+// By finger or mouse the panel travels to its new place. With the arrow keys it is simply there.
+let byKey = false
+addEventListener('keydown', () => (byKey = true), true); addEventListener('pointerdown', () => (byKey = false), true)
+$('year').addEventListener('change', (e) => { const go = () => show(+e.target.value)
+  byKey || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches ? go() : document.startViewTransition(go) })
+document.querySelectorAll('[name=month]')[10].checked = true; show(10)
+$('best').innerHTML = [['Rice and flour', 71400, 92, 80], ['Oil and ghee', 58200, 75, 78], ['Sweets for Diwali', 49900, 64, 12], ['Tea and sugar', 38650, 50, 46], ['Soap and washing', 27300, 35, 38]].map(([n, r, w, u]) =>
+  `<li>${n}<div class="track" style="--usual:${u}%"><i style="width:${w}%"></i></div><b>${rupees(r)}</b></li>`).join('')
+const theme = () => (document.documentElement.dataset.theme = location.hash.slice(1) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+theme(); addEventListener('hashchange', theme)
+</script>

@@ -44,6 +44,10 @@ Names and defaults change. Check the documentation of the installed version befo
   its own. Whether the record is theirs is still checked in each function. Separate models for input and output, so
   that extra fields cannot be set or leak out. For a private API set `openapi_url=None`, which closes `/docs` as
   well.
+- **One owner and no other accounts,** as in a first small app: one long password in `.env`, compared with
+  `hmac.compare_digest`; after it a random token (`secrets.token_urlsafe(32)`) in an `HttpOnly`, `Secure`, `SameSite=Lax`
+  cookie, only its hash in the database, with an end date; a limit on tries. The app refuses to start without the password. From
+  the second person on, use a service or a framework with login.
 
 ## Rails
 
@@ -105,6 +109,12 @@ Names and defaults change. Check the documentation of the installed version befo
 - No secrets for code from forks. Be very careful with `pull_request_target`: it runs with your secrets.
 - Do not put a title, branch name or comment straight into a `run:` line. Pass it as an environment variable.
 - Short-lived sign-in (OIDC) to the cloud instead of stored keys. A person's yes before production.
+
+## A program on your own computer with a page
+
+- "Only on localhost" is not a lock. Every website open in the same browser can send requests to it. Answer only when `Host` is one
+  of your own names, and refuse a change whose `Origin` is another page. Listen on `127.0.0.1`, not on `0.0.0.0`.
+- Reachable from other devices? Then it needs a password, also at home.
 
 ## MCP servers and agent tools
 

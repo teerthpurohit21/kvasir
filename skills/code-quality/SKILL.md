@@ -40,8 +40,9 @@ step. When something breaks you then know which step did it.
    machine can be sure of: a swallowed error, a key in the code, SQL built from strings, a silenced check, a test
    switched off or weakened, leftover debugging, a placeholder where code was, a file passing 1,000 lines. Anywhere
    else, run it by hand from inside the project: `git diff main | node <folder of this skill>/scripts/watch.js
-   --diff`. It never blocks. Fix what it names, or write in the code why that line is right. With no commits yet, put the
-   empty tree in place of `main`: `4b825dc642cb6eb9a060e54bf8d69288fbee4904`.
+   --diff`. Run `git add -N .` first, or new files are left out. With no commits yet, put the empty tree in place of
+   `main`: `4b825dc642cb6eb9a060e54bf8d69288fbee4904`. It never blocks. Fix what it names, or write in the code why that
+   line is right.
 
 Then step back for a moment. These signs mean stop and reshape, now, while it is cheap:
 

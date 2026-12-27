@@ -33,16 +33,25 @@ for r in skills/*/references/*.md; do
   grep -q "$(basename "$r")" "$s" || fail "$r is not mentioned in $s"
 done
 
+# Each look is in the gallery, in the guide, and says what to keep and what to change.
+for f in skills/frontend/styles/*.html; do
+  name=$(basename "$f" .html); [ "$name" = index ] && continue
+  grep -qi "\*\*$name\*\*" skills/frontend/references/styles.md || fail "$f is not in references/styles.md"
+  title=$(tr '[:lower:]' '[:upper:]' <<<"${name:0:1}")${name:1}
+  grep -q "\['$title'" skills/frontend/styles/index.html || fail "$f is not in the gallery"
+  grep -q "Keep:" "$f" && grep -q "Change:" "$f" || fail "$f does not say what to keep and what to change"
+done
+
 awk 'length > 135 && !/^\|/ && !/^description:/ && !/^ *(const|if|for|out)/ {print FILENAME ":" FNR ": " length " characters"; n = 1} END {exit n}' \
   skills/*/SKILL.md skills/*/references/*.md || fail "lines too long"
-grep -rnP '\x{2014}' README.md docs skills && fail "em dash found"
-grep -rnE '(sk-[A-Za-z0-9]{16}|gh[pousr]_[A-Za-z0-9]{20}|AKIA[A-Z0-9]{16}|BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20})' . \
-  --exclude-dir=.git --exclude-dir=notes && fail "looks like a key"
+grep -rnI "$(printf '\342\200\224')" README.md SECURITY.md docs skills --exclude=OFL.txt && fail "em dash found"
+# Only files that would be published, and only their names: the check must never print a key.
+git ls-files -coz --exclude-standard | xargs -0 grep -lIE '((^|[^A-Za-z])sk-[A-Za-z0-9_-]{20}|github_pat_[A-Za-z0-9_]{30}|AIza[A-Za-z0-9_-]{30}|gh[pousr]_[A-Za-z0-9]{20}|AKIA[A-Z0-9]{16}|BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20})' 2>/dev/null && fail "looks like a key"
 
 if command -v node >/dev/null; then
-  node --test tests/ >/dev/null 2>&1 || fail "tests of the watcher (run: node --test tests/)"
+  out=$(node --test tests/ 2>&1) || { echo "$out"; fail "a script's tests (run: node --test tests/)"; }
 else
-  echo "SKIPPED the watcher's tests: Node is not installed"
+  echo "SKIPPED the tests of the scripts: Node is not installed"
 fi
 
 [ "$bad" = 0 ] && echo "All skills pass."

@@ -55,7 +55,7 @@ check (ends_on >= starts_on)
 
 - One live row per thing: `create unique index on application (person_id, job_id) where removed_at is null;`
 - No overlapping periods: an exclusion constraint (`btree_gist` extension):
-  `exclude using gist (room_id with =, during with &&)`.
+  `exclude using gist (room_id with =, during with &&)`. SQLite has none: a trigger, see `references/other-stores.md`.
 - Choose the delete behaviour on every foreign key. `restrict` unless the child cannot exist alone.
   Follow a `cascade` chain to its end before writing it.
 

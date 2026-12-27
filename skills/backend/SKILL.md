@@ -18,6 +18,7 @@ description: Load first, before looking at files, for any server-side work, such
 8. **Find the root cause.** Name the function and the reason before changing anything.
 9. **Log every outcome, never personal data or secrets.**
 10. **Reuse what exists.** Copied rules drift and miss later fixes.
+11. **One endpoint, one job, few inputs.** Changing it must not be able to damage another. How: `api.md`.
 
 ## When to open what
 
@@ -29,8 +30,8 @@ description: Load first, before looking at files, for any server-side work, such
 | `integrations.md` | paid calls, payments, sending messages, syncs, or browser logins |
 | `ai-features.md` | chat, search over documents, extraction, agents with tools, MCP servers, testing AI answers |
 
-Other skills: writing good code and tests is `code-quality`, login and permissions `security`, tables and queries `database`,
-going live `ship`.
+Other skills: writing good code and tests is `code-quality`, login and permissions `security`, every table, query, index and
+migration `database`, going live `ship`.
 
 **New to servers?** A server is a program that waits for requests and answers them. A *job* is work it does later,
 on its own. An *endpoint* is one address it answers at. Say these in passing when you talk to a beginner, and build
@@ -65,8 +66,8 @@ look for another way round.
   a real failing test: add a stub so the assertion fails.
 - Use a branch or worktree of your own. Stage files by name. Never discard, overwrite or commit someone else's
   uncommitted work; restoring a file from version control also wipes theirs.
-- Put values the business may change (limits, wording, thresholds, schedules) in settings that record who
-  changed them and when. Keep secrets, URLs and switches in the environment.
+- Put values the business may change (limits, wording, word lists, prompts, model names, thresholds) in settings or data files
+  that record who changed them and when, and check them at start. Keep secrets, URLs and switches in the environment.
 - Never invent a business value, field name or price. Read it from the source or ask.
 
 **Using other agents:** few, with separate files, and rerun their tests yourself. See the `handoff` skill.
@@ -87,8 +88,9 @@ look for another way round.
 
 1. Restate the request in one sentence. List what it must do and what is out of scope.
 2. Get numbers: users, peak requests per second, data size, allowed delay, cost of loss. State guesses.
-3. Start from one server and one Postgres. Add a part only when a number says so.
-4. For each choice write what it solves, what it worsens and what would change it.
+3. Start from one server and one database (SQLite for one person or a few, else Postgres), in Python with FastAPI when nothing
+   else is given (a house preference: its owner can read it and set it up). Add a part only when a number says so.
+4. Each choice gets three notes: the problem it removes, the price of it, and the sign that it is time for another.
 5. Say what breaks first and agree the design before building: `references/system-design.md`.
 
 ## Writes to outside systems
@@ -183,13 +185,11 @@ More in `references/integrations.md`.
   code, new code and open browser tabs run at once for a while.
 - Put "only one of these" in a unique constraint, not in a check in the app.
 - Show the SQL and the undo, and get a yes before applying.
-- Load the `database` skill for any schema, query or migration work.
 
 ## Speed
 
 - Measure each step first. The usual causes are reads run one after another, a query per row, and a missing
   index.
-- Query, index and paging rules are in the `database` skill.
 - Batch reads and writes, and skip unchanged rows. Hold no transaction open during slow work.
 - Watch the connection pool: parallel reads times users can empty it while the server is idle. Bound the wait,
   reuse connections, and check for session locks or settings before changing the pooling mode.

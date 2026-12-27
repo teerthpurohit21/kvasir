@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage: a theatre's box office</title>
+<!--
+  STAGE. The upper part of the window is a deep ground of the subject's own colour. The period stands on it as columns, and the
+  chosen one opens into its parts, side by side, with the key figures standing ON the blocks. The work lies on pale paper below.
+  Keep:   the band from edge to edge, figures on blocks, the same names for colours in both parts, sheets without lines around them.
+  Change: the ground (curtain, sea, brick), what one column is, the parts of the whole.
+  Solid is settled. Fine upright lines, like an engraving, can still change.
+-->
+<style>
+@font-face { font-family: Bricolage; src: url(fonts/bricolage-grotesque.woff2); font-weight: 200 800; }
+:root {
+  color-scheme: light;
+  --page: oklch(.962 .008 340); --surface: oklch(1 0 0); --edge: oklch(.9 .013 340); --lift: oklch(.93 .02 340);
+  --ink: oklch(.24 .05 345); --ink-2: oklch(.46 .045 345); --bad: oklch(.47 .17 25);
+  --sold: oklch(.6 .165 48); --held: oklch(.57 .16 300); --free: oklch(.55 .1 195); --all: oklch(.52 .02 95);
+}
+.stage, [data-theme=dark] {                                        /* the same names, other values: every part works on both grounds */
+  color-scheme: dark;
+  --page: oklch(.25 .055 345); --surface: oklch(.3 .055 345); --edge: oklch(.43 .05 345); --lift: oklch(.37 .055 345);
+  --ink: oklch(.975 .008 340); --ink-2: oklch(.83 .025 340); --bad: oklch(.8 .12 15);
+  --sold: oklch(.8 .155 72); --held: oklch(.76 .115 300); --free: oklch(.8 .115 190); --all: oklch(.68 .022 95);
+}
+[data-theme=dark] { --page: oklch(.19 .04 345); --surface: oklch(.245 .045 345); }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 16px/1.45 Bricolage, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.stage { background: var(--page); color: var(--ink); padding-bottom: 36px; }
+.shell { max-width: 1400px; margin: auto; padding-inline: clamp(16px, 3vw, 40px); }
+.muted { color: var(--ink-2); font-size: 14px; }
+:focus-visible, .night:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.unseen { position: absolute; opacity: 0; pointer-events: none; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding-block: 14px; }
+header strong { font-size: 24px; } nav { display: flex; gap: 4px; }
+nav a { padding: 11px 14px; border-radius: 8px; color: inherit; text-decoration: none; } nav a[aria-current] { background: var(--lift); font-weight: 600; }
+.press { margin-left: auto; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: var(--page); font: 600 16px Bricolage; cursor: pointer; }
+h1 { font-size: clamp(30px, 3.6vw, 48px); font-weight: 600; line-height: 1.1; margin-top: 28px; }
+
+.run { --full: 236px; display: flex; align-items: end; gap: 4px; margin: 118px 0 0; padding: 0; border: 0; min-width: 0; }
+.night { flex: 1 1 0; min-width: 0; text-align: center; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.night:has(:checked) { color: var(--ink); font-weight: 700; }
+.pile { display: grid; gap: 2px; height: 240px; align-content: end; margin-bottom: 10px; } .pile i, .block { background: var(--kind); }
+.sold { --kind: var(--sold); } .held { --kind: var(--held); } .free { --kind: var(--free); } .all { --kind: var(--all); }
+.coming i, .coming .block { background: repeating-linear-gradient(90deg, var(--kind) 0 1.5px, color-mix(in oklab, var(--kind) 45%, transparent) 1.5px 4px); box-shadow: inset 0 0 0 1px var(--kind); }
+.open { flex: 0 0 54%; view-transition-name: open; }
+.blocks { position: relative; height: 240px; margin-bottom: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+.block { position: relative; align-self: start; }
+.block p { position: absolute; bottom: calc(100% + 6px); left: 0; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.block b { display: block; font-size: clamp(28px, 3vw, 40px); font-weight: 600; line-height: 1.1; }
+.open > p { text-align: center; background: var(--surface); border-radius: 4px; font-size: 14px; font-weight: 600; }
+
+.work { display: grid; grid-template-columns: 3fr 2fr; gap: 40px; margin-block: 32px 56px; }
+.sheet { background: var(--surface); border-radius: 14px; padding: 20px 24px; min-width: 0; } .plain { padding-block: 20px; min-width: 0; }
+h2 { font-size: 21px; font-weight: 600; margin-bottom: 10px; }
+ul { list-style: none; padding: 0; }
+li { display: grid; grid-template-columns: 7em 1fr 7em; gap: 16px; align-items: center; min-height: 48px; }
+li b { text-align: right; font-weight: 600; } .plain li { grid-template-columns: 1fr 7em 3em; border-top: 1px solid var(--edge); } .plain li span { text-align: right; }
+.track { height: 14px; background: var(--lift); } .track i { display: block; height: 100%; background: var(--sold); }
+.late { color: var(--bad); font-weight: 600; }
+@media (max-width: 900px) {
+  header { gap: 4px 12px; } nav { order: 3; } .run { --full: 166px; flex-wrap: wrap; margin-top: 28px; gap: 3px; } .night { font-size: 12px; } .pile { height: 170px; }
+  .open { flex-basis: 100%; order: 1; margin-top: 96px; } .open > p { display: none; } .blocks { height: 170px; } .block b { font-size: 26px; } .block small { display: none; }
+  .work { grid-template-columns: minmax(0, 1fr); gap: 8px; } .sheet { padding-inline: 16px; } li { grid-template-columns: 5em 1fr 5.6em; } .plain li { grid-template-columns: 1fr 6.4em 2em; }
+}
+::view-transition { pointer-events: none; } ::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+</style>
+
+<div class="stage"><div class="shell">
+  <header><strong>Linden Theatre</strong><nav aria-label="Pages"><a href="#" aria-current="page">Run</a><a href="#">Seats</a><a href="#">Guests</a></nav><button class="press">Sell seats</button></header>
+  <h1 id="name" aria-live="polite"></h1><p class="muted" id="note" style="margin-top:6px"></p>
+  <fieldset class="run" id="run"><legend class="unseen">Performance</legend><div class="open" id="open"></div></fieldset>
+</div></div>
+<main class="shell work">
+  <section class="sheet"><h2>Where they sit, Friday 11 December</h2><ul id="areas"></ul></section>
+  <section class="plain"><h2>Held for somebody</h2><ul>
+    <li>Riverside School<span class="late">until 9 Dec</span><b>24</b></li><li>The Okafor family<span>until 12 Dec</span><b>6</b></li>
+    <li>Press<span>until 16 Dec</span><b>8</b></li><li>Friends of the house<span>until 18 Dec</span><b>12</b></li></ul></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), house = 480
+const dates = ['4', '5', '6', '9', '10', '11', '12', '13', '16', '17', '18', '19'], days = ['Friday', 'Saturday', 'Sunday', 'Wednesday', 'Thursday']
+const sold = [455, 480, 431, 288, 306, 402, 466, 318, 204, 187, 351, 392], held = [0, 0, 0, 0, 10, 24, 14, 50, 62, 40, 38, 30], today = 5
+$('open').insertAdjacentHTML('beforebegin', dates.map((d, i) => `<label class="night ${i >= today ? 'coming' : ''}"><input class="unseen" type="radio" name="night" value="${i}" aria-label="${days[i % 5]} ${d} December">
+  <div class="pile">${[['sold', sold[i]], ['held', held[i]], ['free', house - sold[i] - held[i]]].filter(([, n]) => n).map(([k, n]) => `<i class="${k}" style="height:calc(var(--full) * ${n / house})"></i>`).join('')}</div>${d}</label>`).join(''))
+function show(i) {
+  const s = sold[i], h = held[i], f = house - s - h, coming = i >= today, before = i ? s - sold[i - 1] : 0
+  $('name').textContent = `The Seagull, ${days[i % 5]} ${dates[i]} December`
+  $('note').textContent = coming ? 'Still on sale, so these figures can change.' : 'Played. These figures are final.'
+  $('open').className = 'open' + (coming ? ' coming' : '')
+  $('open').innerHTML = `<div class="blocks">${[['all', 'Seats', house, 0, 'in the house'], ['sold', 'Sold', s, 0, before ? `${Math.abs(before)} ${before < 0 ? 'fewer' : 'more'} than the ${dates[i - 1]}` : 'first night'], ['held', 'Held', h, s, h ? 'not paid yet' : 'none'], ['free', 'Free', f, s + h, f ? 'to sell' : 'sold out']]
+    .map(([k, label, n, top, small]) => `<div class="block ${k}" style="top:${top / house * 100}%;height:${n / house * 100}%"><p>${label}<b>${n}</b><small class="muted">${small}</small></p></div>`).join('')}</div><p>${days[i % 5]} ${dates[i]}</p>`
+  document.querySelectorAll('.night')[i].after($('open'))
+}
+// By finger or mouse the parts travel to their new place. With the arrow keys they are simply there.
+let byKey = false
+addEventListener('keydown', () => (byKey = true), true); addEventListener('pointerdown', () => (byKey = false), true)
+const move = (go) => byKey || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches ? go() : document.startViewTransition(go)
+$('run').addEventListener('change', (e) => move(() => show(+e.target.value)))
+document.querySelectorAll('[name=night]')[5].checked = true; show(5)
+$('areas').innerHTML = [['Stalls', 214, 232], ['Circle', 118, 140], ['Balcony', 48, 84], ['Boxes', 22, 24]].map(([n, a, b]) => `<li>${n}<div class="track"><i style="width:${a / b * 100}%"></i></div><b>${a} of ${b}</b></li>`).join('')
+const theme = () => (document.documentElement.dataset.theme = location.hash.slice(1) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+theme(); addEventListener('hashchange', theme)
+</script>

@@ -33,6 +33,9 @@ const badge = cva('inline-flex items-center rounded-md px-2 text-xs font-medium'
 - From a design file: read sizes, colours and type from the file, map each to a token, and ask when the nearest is clearly off.
 - Tokens only: no hex, no `text-[13px]`, no `bg-blue-600` in a feature file. A missing role becomes a token.
 - Write class names whole. `bg-${tone}-soft` is invisible to Tailwind's scanner.
+  It also drops theme colours that no class names: colours chosen from data need `@theme static`.
+  A theme that starts with `--color-*: initial` has no black or white. `bg-black/50` then does nothing and says nothing, and
+  the dialog stands there without a shade. After changing a theme, open one dialog, one menu and one message.
 - Map domain values to variants in one function (order status to tone), used by every screen.
 - Primitives in `ui/` forward native props, `className` and ref. A product part gets a `className` when a caller first needs
   one. Keep shadcn's underlying primitive (Radix or Base UI) so focus and keyboard behaviour survive.

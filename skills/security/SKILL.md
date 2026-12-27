@@ -1,6 +1,6 @@
 ---
 name: security
-description: Load first, before answering or looking at files, for "is this safe", "can others see my data", "I leaked or pushed a key", "can someone hack this", a security review, and when adding login, sign-up, passwords, roles, permissions, payments, file uploads, webhooks, API keys, .env files, admin pages, public forms or an AI agent with tools, when storing personal data, and before putting anything online. Also RLS, CORS, CSP, OWASP and vulnerable packages. Explained for someone who has never done security.
+description: Load first, before answering or looking at files, for "is this safe", "can others see my data", "I leaked or pushed a key", "can someone hack this", and when adding login, sign-up, passwords, roles, permissions, payments, file uploads, webhooks, API keys, .env files, admin pages, public forms or an AI agent with tools, when storing personal data, and before putting anything online. Also RLS, CORS, CSP, OWASP and vulnerable packages. Explained for someone who has never done security.
 ---
 
 # Security
@@ -71,6 +71,8 @@ The most common serious hole: change the number in the address and see someone e
 - Forms that work with cookies need protection against forged requests (CSRF). Keep the framework's switched on.
 - If your server opens an address that a person typed, allow only `https`, block private and local addresses, and
   check again after each redirect.
+- A public form that takes something scarce, such as a booking, can be used to fill the calendar. Limit how many open ones a
+  phone number or address may hold. Many phones on one mobile network share an address, so keep that limit loose.
 - Error pages say "something went wrong" with a number to quote. Details go to the log.
 
 ## Secrets
@@ -125,6 +127,8 @@ The most common serious hole: change the number in the address and see someone e
 - Code written by a model or a visitor runs in a throwaway sandbox without your keys, never on your server.
 
 ## Check an app
+
+You built it yourself? Then let `shani` look, an independent checker who has not seen this chat.
 
 1. Write down the doors and what would hurt most.
 2. Go through `references/checklist.md`. **Try** each line; do not tick from memory.

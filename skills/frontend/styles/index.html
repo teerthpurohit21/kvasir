@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvasir: seven looks to start from</title>
+<!-- Open this file in a browser, point at a look, and say its name to your agent. What each one is made of: ../references/styles.md -->
+<style>
+@font-face { font-family: Figtree; src: url(fonts/figtree.woff2); font-weight: 300 900; }
+:root { color-scheme: light; --page: #f4f5f1; --ink: #1d211c; --ink-2: #565d53; --edge: #cfd3c9; }
+:root:has(#dark:checked) { color-scheme: dark; --page: #1b201a; --ink: #eef1ea; --ink-2: #adb5a8; --edge: #414a3e; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 17px/1.5 Figtree, system-ui, sans-serif; max-width: 1480px; margin: auto; padding: 32px clamp(16px, 3vw, 40px) 64px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 40px; margin-bottom: 36px; }
+h1 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -.02em; } .top p { max-width: 44em; margin-top: 10px; color: var(--ink-2); }
+.switch { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; } .switch input { width: 20px; height: 20px; accent-color: var(--ink); }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); gap: 40px 32px; }
+.shot { display: block; position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border-radius: 10px; outline: 1px solid var(--edge); }
+.shot iframe { width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.shot:hover { outline: 3px solid var(--ink); } :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+h2 { font-size: 22px; margin-top: 14px; } article p { color: var(--ink-2); max-width: 38em; }
+</style>
+<div class="top"><div><h1>Seven looks to start from</h1><p>Open one and try it. Make the window narrow to see it as on a phone. Then tell your agent: "Use the style Line for my app." It keeps the idea and
+  changes colours, typeface, sign and content to fit what you are making.</p></div><label class="switch"><input type="checkbox" id="dark">Show them dark</label></div>
+<main id="all"></main>
+<script>
+const looks = [['Line', 'Everything hangs from one heavy line. Strong colours, big plain figures. For money, stock and anything that is one sum split into parts.'],
+  ['Stage', 'A deep coloured band with the figures standing on the picture, and calm paper below. For bookings, events, energy, projects.'],
+  ['Sum', 'The answer written as a sum on a cloth cover, then white and thin lines. For jobs, invoices and prices.'],
+  ['Night', 'Dark all day, with a list on the left and only the data in colour. For control rooms, monitoring and long shifts.'],
+  ['Tray', 'White cards in soft trays, one huge figure, records with picture tiles. For habits, health and daily private use.'],
+  ['Till', 'One typewriter-like typeface and thin lines, no boxes. Bars that come apart when you press them. For shops and exact people.'],
+  ['Poster', 'One evening as a poster you can buy from. For events, launches and small places with a character.']]
+document.getElementById('all').innerHTML = looks.map(([n, text]) => `<article><a class="shot" href="${n.toLowerCase()}.html" aria-label="Open ${n}"><iframe src="${n.toLowerCase()}.html#light" title="${n}" tabindex="-1"></iframe></a><h2>${n}</h2><p>${text}</p></article>`).join('')
+const frames = [...document.querySelectorAll('iframe')]
+const fit = () => frames.forEach((f) => (f.style.transform = `scale(${f.parentElement.clientWidth / 1440})`))
+const dark = document.getElementById('dark')
+const paint = () => frames.forEach((f, i) => { const page = looks[i][0].toLowerCase() + '.html#' + (dark.checked ? 'dark' : 'light'); f.src = page; f.parentElement.href = page })
+dark.checked = matchMedia('(prefers-color-scheme: dark)').matches; paint(); fit()
+addEventListener('resize', fit); dark.addEventListener('change', paint)
+</script>

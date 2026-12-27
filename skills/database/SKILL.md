@@ -9,9 +9,10 @@ Written for Postgres 15+ (also on Supabase, Neon and similar), with SQLite, MySQ
 
 **New to databases?** A table is a sheet with fixed columns. A *key* names one row. A *migration* is a saved change
 to the tables, so that every copy of the database gets the same one. An *index* is the register at the back of a
-book. For a first app: one Postgres database, tables named after real things (`customers`, `bookings`), changes only
-through migrations, backups on, and row-level security if the browser talks to it directly. When you explain a step
-to a beginner, say what could be lost and how it comes back.
+book. For a first app: one database (SQLite for one person or a few, Postgres once there are accounts or many
+users), tables named after real things (`customers`, `bookings`), changes only through migrations, backups on, and
+row-level security if the browser talks to it directly. When you explain a step to a beginner, say what could be lost
+and how it comes back.
 
 ## The rules that matter most
 
@@ -80,7 +81,9 @@ to a beginner, say what could be lost and how it comes back.
   sent as a record or a bracketed list, not an array. Do not remove type conversions at this boundary while tidying.
 - Strip NUL characters before saving. Postgres rejects them in `text` and `jsonb`, and a rejected save
   lost results that had already been paid for.
-- Treat every value read as possibly NULL unless the column is NOT NULL.
+- Treat every value read as possibly NULL unless the column is NOT NULL. `a <> b` with a NULL is not true, so a join or view
+  loses the row without a word: `is distinct from` (SQLite: `is not`).
+- A view that every figure is read from is defined in one place, not copied into each migration that touches it.
 - Compare times on one clock: database times with `now()` in SQL, app times in the app.
 - Escape `%`, `_` and `\` in user search text.
 - Read, compute, write needs one statement, or a lock and a fresh read inside one transaction.
@@ -101,6 +104,8 @@ to a beginner, say what could be lost and how it comes back.
 - **Keep what a person decided apart from what the program worked out,** in its own column or table. That goes for links between
   rows too. A rerun may then replace all of its own rows. Test it: choose, change something nearby, undo, and the choice still
   stands.
+- **A choice hangs on a key that code works out,** such as a cleaned-up name? Then a better rule for that key loses every choice
+  made so far. Work the keys out again at the update and move the choices along in the same step.
 - Bulk-imported records arrive looking equally new and can swamp a "newest first" or ranking rule. Rank
   on a real activity date, and dry-run the rule on live data with counts per group.
 - Keep the copy in its own schema or tables; your app's own fields live beside it, so a resync cannot
@@ -136,7 +141,8 @@ to a beginner, say what could be lost and how it comes back.
 - Per connection: `pragma foreign_keys = on;` (off by default) and `pragma busy_timeout = 5000;`.
 - `pragma journal_mode = wal;` lets readers run during a write. There is still only one writer: keep
   write transactions short and start them with `begin immediate`.
-- Use `strict` tables. Store times as UTC and money as integer minor units.
+- Use `strict` tables. Store money as integer minor units, and the moment something happened as UTC. An appointment or opening
+  hour is what the clock on the wall will say: store the date and the local time, and the place's time zone once.
 - It cannot add most constraints to an existing table: build a new table, copy, rename, in one transaction. **With foreign keys
   on, `drop table` also deletes the rows that point to it** when they are `on delete cascade`. Switch them off **before** the
   transaction starts (inside it the pragma does nothing), and run `pragma foreign_key_check` before the commit.

@@ -19,6 +19,8 @@ The project's own choice wins. For a new project:
 | Swift | swift-format or SwiftLint | the compiler | Swift Testing | |
 | Shell | shfmt, ShellCheck | | | |
 
+- Formatter, linter and type checker run on your own folders only. `.agents` and `.claude` hold installed skills, and
+  `ruff format .` rewrites them, code blocks in the texts included.
 - One formatter per file type. Two of them undo each other's work.
 - Many build tools and runners remove types without checking them (Vite, Bun, esbuild, most test runners). The type check
   needs its own command.

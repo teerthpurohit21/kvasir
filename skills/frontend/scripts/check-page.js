@@ -27,7 +27,7 @@
   for (const e of document.querySelectorAll('body *')) {
     if (!visible(e)) continue;
     const s = getComputedStyle(e);
-    if (e.scrollWidth > e.clientWidth + 1 && ['hidden', 'clip'].includes(s.overflowX) && e.clientWidth > 1 && !e.title)
+    if (e.scrollWidth > e.clientWidth + 1 && ['hidden', 'clip'].includes(s.overflowX) && e.clientWidth > 1 && !e.title && words(e))
       out.add(`cut off, no title: ${tag(e)}`);
     if (!e.matches('button, a[href], input, select, textarea, [role=button]')) continue;
     const name = (!e.matches('input, select, textarea') && words(e)) || e.ariaLabel || e.title || e.labels?.length ||

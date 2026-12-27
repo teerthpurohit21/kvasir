@@ -99,7 +99,8 @@ While building:
 Give one new agent each question, never all of them to one: are the results right, is it built well, does it look and feel like
 what was asked for? Fix, then let **new** ones look at the fixed version, until a round finds nothing that must be fixed. What to
 tell them: the `code-review` skill, "A whole new app". No agents available? Do the three rounds yourself, one at a time, with
-that section open.
+that section open. A small first app, a page or two for one owner, needs less: one round by `yama`, and one by `shani` when
+strangers can reach it.
 
 How to give a project one command that proves the app works: `references/project-setup.md`.
 
