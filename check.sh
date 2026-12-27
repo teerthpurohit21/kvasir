@@ -49,7 +49,7 @@ grep -rnI "$(printf '\342\200\224')" README.md SECURITY.md docs skills --exclude
 git ls-files -coz --exclude-standard | xargs -0 grep -lIE '((^|[^A-Za-z])sk-[A-Za-z0-9_-]{20}|github_pat_[A-Za-z0-9_]{30}|AIza[A-Za-z0-9_-]{30}|gh[pousr]_[A-Za-z0-9]{20}|AKIA[A-Z0-9]{16}|BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20})' 2>/dev/null && fail "looks like a key"
 
 if command -v node >/dev/null; then
-  out=$(node --test tests/ 2>&1) || { echo "$out"; fail "a script's tests (run: node --test tests/)"; }
+  out=$(node --test tests/*.test.js 2>&1) || { echo "$out"; fail "a script's tests (run: node --test tests/*.test.js)"; }
 else
   echo "SKIPPED the tests of the scripts: Node is not installed"
 fi
