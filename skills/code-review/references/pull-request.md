@@ -16,7 +16,8 @@ For "write the PR", "open a PR", and commit messages. The reader has two minutes
 <Two or three plain sentences. What a user or caller will notice, and the reason. Link the issue.>
 
 ## The change
-<The smallest picture that explains it: a call path, a file tree, a before/after sketch. Skip it for a small change.>
+<The smallest picture that explains it: pseudocode, a call tree, a component tree, a sequence, or a small diff of one of
+these. For mostly new code the main block itself. Skip it for a small change.>
 
 ## Proof
 - Before: <failing test, wrong number, screenshot>

@@ -37,7 +37,8 @@ to "no longer do this" with a date, so that nobody brings them back.
 
 ## Decisions
 
-Write one down only when it is hard to reverse, surprising without context, and there was a real alternative:
+Write one down only when it is hard to reverse, surprising without context, and there was a real alternative. One file
+each, `docs/adr/0001-short-name.md` with the next number, or where the project already keeps them:
 
 > **2026-03-01: Sessions in a cookie, not in a token.** Because we need instant sign-out. Rejected: tokens, since
 > they stay valid until they run out. Would change if: phone apps need access.
@@ -51,6 +52,10 @@ next agent builds them again.
 - "Done" needs a test, a result, a release or the user's word. Otherwise it is under way.
 - "7 of 12 checked", not "60%". Blocked and undated items stay in view.
 - Every figure can be traced to a source. If two sources disagree, say so and ask.
+
+**A questionnaire for someone else** (a client, an accountant): ask the user only who gets it and what must come back.
+The purpose in a sentence, the background they need, the most important question first, one thing per question, and "I
+don't know" is a fine answer.
 
 ## Research
 

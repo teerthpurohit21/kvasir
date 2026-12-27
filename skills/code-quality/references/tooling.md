@@ -37,6 +37,7 @@ The **same commands** run in every place. If they differ, code passes here and f
 | Each push or pull request (CI) | everything: install from the lock file, format check, lint, types, tests, build, audit | The one that counts |
 
 - Order inside a run: cheapest first, stop at the first failure.
+- Every system you say you support runs the checks too: key names, file locks, line endings and text encoding differ.
 - A checking step only checks. Use the form that only looks (`prettier --check`, `biome ci`, `ruff format --check`,
   `gofmt -l`), never the one that rewrites files, or CI quietly passes broken formatting.
 - An edit hook prints nothing when all is well, and only what is left to do when it is not.
@@ -56,6 +57,8 @@ Traps that make a failure look green:
 - A test run that found **zero** tests. Look at the count, not only the exit code.
 - A tool that prints errors and still exits with 0. Make it fail once on purpose to learn which kind you have.
 - Old output left behind by a failed build. A failed step removes its output.
+- An ignore pattern without a slash in front: `coverage/` also hides `src/coverage/`, and only your machine can build.
+  Write `/coverage/` and read `git status --ignored` once.
 
 ## Limits that only get stricter
 

@@ -30,16 +30,29 @@ The way to get the second: check **what comes out**, as a caller or user sees it
 - **How you start depends on the job.** A bug: a new test that fails for the reported reason. A changed wish: change the old
   test to the new rule and see it fail. A tidy-up: tests green before the first edit, and no new behaviour.
 - Before you write a test, name the change in the code that would make it fail. If you cannot, do not write it.
-- **Wrote the fix first? Run the new tests on the old code** (a second copy of the folder). Each has to fail there. One of 27 did
-  not: a deleted row's id had been given out again, so "the row is still there" was true of another row. Check what it holds.
+- **Wrote the fix first? Run the new tests on the old code** (a second copy of the folder). Each has to fail there.
+  Check what a row holds, not only that it is there: ids can be given out again.
 - Always test: money, permissions, data changes, anything that sends or deletes, the second run, and every bug you fix.
-- **Go in by the door the user takes.** A helper that sets the account, the role or the match itself jumps over the code that
-  chooses it. "Import twice adds nothing" was green through such a helper, and doubled every total for a real person.
+- **Go in by the door the user takes.** A helper that sets the account, the role or the match itself jumps over the code
+  that chooses it, and stays green while every total doubles for a real person.
 - **Each answer the program offers is an input too.** For every choice on a "what is this?" screen: pick it, compare the totals
   with ones worked out by hand, undo. Do it for money in and for money out.
 - Coverage shows what nobody runs. It does not show that anything is checked. Never aim for a number. If the project already
   has a floor, respect it.
 - In a safety or money check, a missing input means blocked, not allowed. Test that case, and test a two-sided rule both ways.
+
+## Agree on the doors first
+
+A door is a place where a test calls the code: a public function, an endpoint, a screen. The plan lists them, one line
+each, with what a test there catches and what it misses, so that the yes for the plan covers them. Prefer doors that
+exist, as far out as possible; one is ideal. Test there and nowhere else. A new door is a new line to agree on.
+
+## When the user asks for TDD
+
+"TDD", "test-first", "red, green, refactor": every behaviour starts with a test you have seen fail, one at a time, never
+all tests first. Code written before its test is taken out and built again from the test, not kept as a reference. You
+have slipped when a test passes at once, when you cannot say why it failed, or when you think "I tried it by hand" or
+"tests later". Report the failing line before and the passing count after.
 
 ## How to write one
 
@@ -53,7 +66,7 @@ The way to get the second: check **what comes out**, as a caller or user sees it
 - Build data with small helper functions that take only what matters to this test. No large shared set-up.
 - Control the clock, random numbers and ids by passing them in.
 - Wait for a condition with a limit, never for a fixed time.
-- Each test makes its own data and passes in any order.
+- Each test makes every row it needs, writes only to a temporary folder and passes in any order.
 
 ## Real, fake or mocked
 
@@ -64,13 +77,15 @@ The way to get the second: check **what comes out**, as a caller or user sees it
 | Something others see: email, payment, message queue, another team's API | Replace it at the outermost edge, and check what would be sent |
 | Clock, random numbers | Pass in a fixed one |
 
-- Checking that a mock was called is right only for that third row. Anywhere else it ties the test to the inside.
+- Checking that a mock was called is right only for that third row, and there only for calls that send or change
+  something. Anywhere else it ties the test to the inside.
 - Learn what the real thing does besides answering before you replace it, or the fake hides what the test depends on.
-- A fake follows the real signature (`autospec=True`, a typed fake), so that a renamed function fails the test.
-- Never check calls that only fetch data. The result already shows they happened.
-- Shape a fake from a **real recorded answer** with personal data removed. A made-up shape tests your imagination.
+- A fake follows the real signature (`autospec=True`, a typed fake) and never makes up a name that the real thing lacks:
+  no `create=True`, no `raising=False`. Then a renamed or missing function fails the test.
+- Shape a fake from a **real recorded answer**, types included, personal data removed. A made-up one tests your guess.
 - Keep one small test against the real service, run by hand or at night, to notice when it changes.
-- Tests must be unable to reach live systems: separate keys, no production address, network blocked by default.
+- **The plain test command is safe for anyone to run.** It blocks the network, real keys and the developer's `.env`, so
+  that a new outside call fails loudly. What costs money or touches a live system is marked and off by default.
 
 ## Database tests
 
@@ -97,7 +112,8 @@ The way to get the second: check **what comes out**, as a caller or user sees it
 
 App and server, or two services, can each be green and still not fit. Test both against one written contract
 (OpenAPI, a schema) with **real serialised answers**: names, types, empty values, enums, dates, large ids. Large ids
-lose digits as JavaScript numbers, so send them as strings.
+lose digits as JavaScript numbers, so send them as strings. Who is signed in, headers and all else that hangs on the
+request is tested through the real server: a direct call skips the middleware and the thread it really runs in.
 
 ## Jobs and events
 
@@ -109,6 +125,8 @@ lose digits as JavaScript numbers, so send them as strings.
 - Parsers, round trips, dates and calculations: let a tool make up inputs (Hypothesis, fast-check, proptest, `go
   test -fuzz=FuzzName -fuzztime=30s`).
 - Concurrency and memory: race and memory checkers in CI (`go test -race`, sanitizers for C and C++).
+- Prove that work runs side by side with a barrier that lets nobody through until all have arrived. Call a shared cache
+  twice during its first fill.
 - A new test runs 10 to 20 times before you trust it: `npx playwright test <file> --repeat-each=10`, `go test -count=10`.
 
 ## Suspicious tests
@@ -116,10 +134,11 @@ lose digits as JavaScript numbers, so send them as strings.
 - It passes when you delete the line it is about. Try this on every important test.
 - It fails when you rename something private.
 - It has more mocks than checks.
+- It reads source text, checks a constant or the wording of a message, or tests the framework.
+- It goes through "all routes" or "all files" and never says how many it found. With none found it passes too.
 - It is skipped, or retried until it passes. Repair it today or delete it. Skipped for now needs an issue number beside it.
 - It passed the first time you ran it, before the code existed.
 - Its expected values were pasted from the output without anyone checking them.
-- Nobody can say what broke when it fails.
 
 Delete such a test, or rewrite it against the outcome. Do not loosen a test to make it pass: first find out whether the
 test or the code is right.
@@ -128,10 +147,12 @@ test or the code is right.
 
 - **Red counts** only if the test really ran and failed for the missing behaviour, not for a typo, a missing package or broken
   set-up.
-- **Green counts** only for the code it ran on, with a test count that makes sense and no quiet skips.
+- **Green counts** only for the code it ran on, with no quiet skips. Fewer tests than last time means something was
+  lost.
 - Find the project's real test command first. `bun test` and `bun run test` are two different things.
 - A test that failed before you came: say so. Do not blame it on your change, and do not hide it.
-- Tests pass, but is it live? Report "checked here" and "checked on the real thing" separately.
+- Tests pass, but is it live? Report "checked here" and "checked on the real thing" separately. A feature built on a
+  model or an outside service is unproven until you have read one live answer from start to end.
 
 ## Code without tests
 

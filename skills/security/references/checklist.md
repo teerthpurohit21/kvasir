@@ -9,7 +9,8 @@ Try each line and write down what you saw. "Looks fine" is not a result. Mark wh
 2. **Two accounts:** A cannot read, change or delete anything of B, on every kind of record, and cannot make itself
    admin or change a price.
 3. **Signed out:** every private page and route refuses. Test the routes, not only the pages.
-4. **Database rules:** every table that the browser can reach has access rules, tried as each kind of user.
+4. **Database rules:** every table, view and function that the browser can reach has access rules, tried as each kind of
+   user, also after a migration rebuilt it.
 5. **Debug is off and HTTPS is on.** An error shows no code, no path and no SQL. `http://` redirects, and cookies are `Secure`.
 6. **Text from people stays text.** It never becomes SQL, a command or HTML. Put `<b>x</b>` and `O'Brien` in every
    field: both come back exactly as typed.
@@ -32,17 +33,18 @@ Try each line and write down what you saw. "Looks fine" is not a result. Mark wh
   - `Content-Security-Policy` with at least `frame-ancestors 'none'` or your own address
 - **Content-Security-Policy** limits which scripts may run. Begin with `Content-Security-Policy-Report-Only` and
   `default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`, repair what it reports, then
-  switch it on. Avoid `unsafe-inline` for scripts. Random one-time codes (nonces) can switch off page caching in
-  some frameworks.
+  switch it on. Avoid `unsafe-inline` for scripts. Random one-time codes (nonces) can switch off page caching in some
+  frameworks. A new outside address that the browser calls goes in with the same change, and is tried with the live
+  headers.
 - Scripts of others (chat, analytics, ads) can read everything on a page. Keep them off sign-in and payment pages.
 
 ## Limits
 
 - A counter in memory counts each copy of your app separately. With several copies or serverless functions it
   belongs in a shared store or at the edge.
-- Count per account when signed in, per address otherwise. For sign-in, resets and codes count both per address and
-  per account that is being tried: many addresses can attack one account. `X-Forwarded-For` can be faked: trust it
-  only from your own proxy.
+- Count per account when signed in, per address otherwise. For sign-in, resets and codes count both per address and per
+  account that is being tried: many addresses can attack one account. A new code brings no new tries, and using them up
+  does not end the wait. `X-Forwarded-For` can be faked: trust it only from your own proxy.
 - A bot check (Turnstile, reCAPTCHA and similar) helps on sign-up, sign-in and paid actions. It adds to limits and does not
   replace them.
 - New blocking rule: only log for a day, read what it would have hit, then block.

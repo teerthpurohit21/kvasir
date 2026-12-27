@@ -29,11 +29,12 @@ first line of your report.
 | The change touches | Look at |
 |---|---|
 | Sign-in | How somebody is recognised, how it ends, how it is taken back |
-| Permissions | Every way in, and that a failing check refuses |
-| Commands and programs | How the arguments are put together, and what stays running |
+| Permissions | Every way in, and that a failing check or a missing setting refuses |
+| Money, usage and limits | Numbers from the browser: below zero, endless, sent twice, and a limit of zero |
+| Commands and programs | How the arguments are put together, what stays running, and a gate that lists bad commands instead of allowed ones |
 | The network | Encryption, input that is checked, answers that are not trusted |
-| Stored data | Parameters in queries, what is written to disk and to logs |
-| Keys | That none reaches the code, the browser, a log or an error text |
+| Stored data | Parameters in queries, what is written to disk and to logs, the rights of every rebuilt view or function |
+| Keys | That none reaches the code, the browser, a log, an error text, a printed settings object or test output |
 | Packages | Each new or raised one: the exact name, who makes it, the audit command |
 
 What to try for each: the `security` skill, `references/checklist.md`, and for the framework in use the `security` skill,

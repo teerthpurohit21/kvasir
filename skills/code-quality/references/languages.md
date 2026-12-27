@@ -11,19 +11,21 @@ need: Python, TypeScript, Go, Rust, Java, Kotlin, C#, Swift, PHP, Ruby, C and C+
 - Put the unit in the name when there is one: `timeout_ms`, `price_cents`.
 - One word per idea in the whole project: not `fetch`, `get` and `load` for the same thing.
 - A function that asks starts with `is`, `has`, `get`; one that changes something says so. Never both in one.
-- If you cannot find an honest name, the thing does two jobs.
 
 **Functions**
 - One job at one level of detail. `close_day()` calls three clear steps; it does not also parse dates.
 - Split when a part has its own name and could be tested or reused alone. Do not split to make it short.
 - Up to three arguments. Beyond that, or for two of the same type side by side, use named arguments or a small type.
-- No boolean that switches behaviour: `render(true)` tells the reader nothing. Write two functions.
 - Return early for the odd cases, so the normal path stays at the left edge.
 - Do not change arguments you were given, unless that is the function's stated job.
+- Keep actions out of the arguments of an optional call: `onSaved?.(await save())` saves nothing if nobody listens.
+- Try rules on minimum, maximum and sum for every count from zero to the largest. Where they clash, relax one openly.
 
 **Data**
-- Check and convert outside data once, where it enters. After that pass real types, not loose dictionaries.
-- One meaning per value. Do not use `-1`, `""` or `None` for both "nothing" and "failed".
+- One meaning per value. Do not use `-1`, `""` or `None` for both "nothing" and "failed". Only "missing" lifts a limit:
+  `if not limit` turns a limit of 0 into "no limit".
+- A state travels as a code, with its label beside it. Compare codes and ids, never sentences for people or positions.
+- Read settings when they are used, not while a file is imported. Start each script alone once to see that it works.
 - Keep what belongs together in one type, and keep decisions about it next to it.
 - Do not reach through things: `order.customer.address.city` ties you to three shapes. Ask the order.
 
@@ -31,17 +33,17 @@ need: Python, TypeScript, Go, Rust, Java, Kotlin, C#, Swift, PHP, Ruby, C and C+
 - Fail where the problem is, with what was being done and which item: `could not load rate for order 812: timeout`.
 - Catch only what you can handle, as close as possible. Otherwise let it go up to one place that logs it once.
 - Keep the original error attached when you wrap it.
+- Code inside an error handler must not fail itself: guard each value it prints, and try it once with a hostile one.
 - Release files, locks and connections with the language's own construct, so that an error cannot leak them.
-- Never catch everything and go on, and never return a normal-looking value for a failure.
 
 **Comments**
 - Say why: a limit, a strange case, a decision, a link to the reason. The code already says what.
 - Where the project asks for headers or a comment on every function, follow that and keep them true when you edit.
-- Delete commented-out code. Version control has it.
 
 **Shared state and concurrency**
 - Avoid sharing. Copy, pass messages, or give each piece one owner.
-- When you must share, one lock per piece of data, always taken in the same order, held briefly, never during a slow call.
+- When you must share, one lock per piece of data, always taken in the same order, held briefly, never during a slow
+  call or a call to something that takes the same lock.
 - Limit how much runs at once. Every task you start has someone who waits for it, cancels it and sees its error.
 
 **Outside libraries**
@@ -56,6 +58,7 @@ need: Python, TypeScript, Go, Rust, Java, Kotlin, C#, Swift, PHP, Ruby, C and C+
 
 **Text from people**
 - Compare and store it in one Unicode form (NFC), or two names that look the same do not match.
+- Match whole words or ids, not pieces: "hi" is in "highest". Fold capitals and accents first, on both sides.
 - Text out of a PDF holds joined letters such as "ﬁ". Bring it to NFKC before you search or compare.
 - Cut and count by visible characters (`Intl.Segmenter` in JavaScript), or an emoji is split in half. Sort names with the user's
   language (`Intl.Collator`), not by code number.

@@ -29,14 +29,18 @@ CMD ["node", "dist/server.js"]
 - A fixed version of the base image, never `latest`. Match the project's language version.
 - Lock file first, then install, then the code: unchanged packages come from the cache.
 - Two stages, so that build tools stay out. Not as root.
-- The list form of `CMD`, so that the app gets the stop signal. On `SIGTERM`: take no new work, finish, exit within
-  the host's time (often 10 to 30 seconds).
+- The list form of `CMD`, so that the app gets the stop signal. On `SIGTERM`: take no new work, finish what runs, exit.
+  The host's waiting time (often 10 to 30 seconds) has to be longer than your slowest request.
 - `.dockerignore` has `**/.env*`, `.git`, `**/node_modules`, build output and local databases. Without it your secrets end
   up in the image.
 - **No secrets in `ARG` or `ENV`:** the image history keeps them. Pass them when it runs, or use a build secret mount.
 - Listen on `0.0.0.0` and on `PORT`.
 - Built on an ARM laptop for an ordinary server: `--platform linux/amd64`.
 - Tag with the commit or a version and deploy that tag. A moving tag may give you yesterday's image.
+- **Before it goes out,** import every entry point inside the built image (web, worker, each cron job), for example
+  `docker run --rm <image> python -c "import worker"`. A missing package shows here and not in the first job.
+- A browser inside (Chromium) crashes on the small shared memory: run with `--init --ipc=host`, or start the browser
+  with `--disable-dev-shm-usage`. How many run at once is a setting, sized by the memory one really takes.
 
 ## Compose, for your machine or one server
 
@@ -50,7 +54,8 @@ CMD ["node", "dist/server.js"]
 ## Health checks
 
 - **Alive:** is the process stuck? Nothing else. If this asks the database, one database hiccup restarts every copy.
-- **Ready:** can it take visitors now? This one may look at the database.
+- **Ready:** can this copy take visitors now? It fails only for faults of its own, such as still starting. If it fails
+  with a shared database, one hiccup takes every copy out at once.
 - Give a slow start its own, longer check. Workers need a check as well, answered by the worker itself.
 
 ## Kubernetes?

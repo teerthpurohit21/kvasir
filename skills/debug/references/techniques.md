@@ -11,8 +11,9 @@ Find the row, read that section only.
 | A job, sync or schedule | Jobs that did not do it |
 | Wrong or missing numbers | Wrong data |
 | A page or a click | Web pages |
+| A call to another service that fails or answers nothing | Calls to another service |
 | A crash or odd memory in C, C++ or Rust | Low level |
-| A huge log or bundle | A large file, bundle or log |
+| A huge log or bundle, "why did that session cost so much" | A large file, bundle or log |
 | It does not build or install | The build or the installed packages |
 | The computer, a driver, a desktop app | The machine |
 
@@ -31,9 +32,9 @@ Check in this order, and stop at the first surprise:
 
 - Raise the failure rate first: run it 100 times, in parallel, on a busy machine, in random order. Working on a
   fault that shows once in a hundred runs is guessing.
-- Usual causes: a fixed wait where a condition was meant, state left by another test, order taken from a set or an
-  unsorted query, the clock or time zone, a shared port or file, two workers taking the same item.
-- Wait for the condition, with a limit and a clear error, never for a time.
+- Usual causes: a fixed wait (wait for the condition instead, with a limit and a clear error), state left by another
+  test, order taken from a set or an unsorted query, the clock or time zone, a shared port or file, two workers taking
+  the same item.
 - Passes alone and fails in the suite: another test leaves something behind. Run halves of the suite before it to find which.
 - Check then act ("if not exists, insert") is a race. Move the rule into the database or behind a lock.
 
@@ -84,9 +85,21 @@ Ask in this order. Each has a different fix.
 - For canvas, 3D and maps, print positions, sizes and flags first. A picture hides the state.
 - From a screen recording: a few frames over the whole clip, then many around the moment it breaks.
 - Shows old data: a cache key without the thing that changed, or a list that is not refreshed after a save.
-- Layout: inspect the element and switch rules off until it moves. Look at the parent before the element.
+- The browser says CORS: read the server's log first. A crash with a 500 often goes out without those headers, and the
+  browser then names the wrong fault.
+- Layout: inspect the element and switch rules off until it moves. Look at the parent before the element. A style that
+  does nothing: read the computed value, then the classes of the base component, which may win.
 - Login loops: cookie domain, SameSite, secure flag, clock, redirect address. Try a clean browser profile.
 - Repeat it at the user's window size, with their role and their record.
+
+## Calls to another service
+
+- When a call fails, log the status, the start of the answer, the type of the error and the **names** of the fields you
+  sent, never their values. An empty error text is often a timeout.
+- Everything is suddenly "not found" or zero: send one input that you know exists and follow it through. Missing as
+  well? Then the question is broken, not the data.
+- A wait that always runs out: list every way it can end (done, refused, signed out, an empty page), return on the first
+  one, and save what the page showed.
 
 ## Low level (C, C++, Rust)
 
@@ -106,9 +119,13 @@ Ask in this order. Each has a different fix.
 Count the lines first and never open it whole. Search for the words, and print a short window around each hit:
 `rg -o '.{0,150}WORD.{0,150}' file | head`. Work on a copy. Mark what you saw, what you concluded and what is unknown.
 
+"Why did that session take so long or cost so much?" is the same job on its transcript (Claude Code keeps them in
+`~/.claude/projects/`, one JSON object per line): the longest outputs, files read twice, loops without progress, each
+with its line. Add up `usage` once per message id, because one message fills several lines with the same numbers.
+
 ## The build or the installed packages
 
-- Read the **first** error. Fix it alone and build again; the rest are often its echo.
+- Fix the **first** error alone and build again.
 - Delete build output and caches once, then install from the lock file. Same error? Then it is real.
 - Compare versions of language, package manager and system with the place where it works.
 - "Module not found": spelling and capital letters, then whether it is installed for this part of the project.

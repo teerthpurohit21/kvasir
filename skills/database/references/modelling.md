@@ -14,11 +14,24 @@
 - Default: `id bigint generated always as identity primary key`.
 - Use uuid v7 when the id is made outside the database (offline, client, several writers) or must not
   reveal volume. It sorts by time, so inserts stay at one end of the index; random v4 scatters them.
-  `uuidv7()` is built in from Postgres 18; before that generate it in the app. v7 reveals creation time,
-  so it is not a secret token.
+  `uuidv7()` is built in from Postgres 18; before that generate it in the app. v7 reveals the creation time: an address
+  that must not be guessed gets a random id of its own beside the key.
+- Must such an id fit 64 bits? 41 for the milliseconds since a day you choose (69 years), 10 for the machine, 12 for a
+  counter. Machines lease their number, stop when the clock steps back, and send the id as text, because JavaScript
+  rounds it. Ids ordered by time do not prove which of two machines was first.
+- Numbers without gaps, such as invoices: a sequence or identity column skips some after a rollback, and `max() + 1`
+  gives two records the same one. Take the number from a counter row, in the transaction that writes the record:
+  `update counter set n = n + 1 where name = 'invoice' returning n`.
 - Natural keys (email, phone, code) change and get reused. Keep a surrogate key and put a unique
   constraint on the natural one. Two people can share a name or an email: match records by id.
-- From another system: `source text not null, source_id text not null, unique (source, source_id)`.
+- **One function makes a key canonical** (scheme, `www.`, trailing slash, spaces; capitals only where they carry no
+  meaning). Every writer and backfill calls it, and a unique index on the result holds it. Otherwise one company gets
+  two rows.
+- A key made from typed text is tried on all rows first: what falls together by accident, what stays apart? Unsure pairs
+  go to a person.
+- From another system: `source text not null, source_id text not null, unique (source, source_id)`. Name an id column
+  after who issued it (`crm_id`, `billing_id`). An outside id that changes on an edit, a repost or a reconnect is
+  history beside your own key, not the key.
 
 ## Types
 
@@ -28,7 +41,7 @@
 | a day | `date` | midnight timestamps |
 | money | `numeric(12,2)` plus a currency column | `float`, `real`, `money` |
 | text | `text`, with `check (length(x) <= n)` if there is a real limit | `varchar(n)`, `char(n)` |
-| yes/no | `boolean not null default false` | `'Y'`/`'N'` |
+| yes/no | `boolean not null`; nullable while nobody may have looked yet | `'Y'`/`'N'`, a default `false` that means "not known" |
 | a fixed set | see below | free text |
 
 In TypeScript and Python check how the driver returns `bigint` and `numeric` (often a string or
@@ -37,12 +50,15 @@ In TypeScript and Python check how the driver returns `bigint` and `numeric` (of
 **Fixed sets**
 - `text` with a `check`: the set changes with code releases. Easy to change. The default.
 - Lookup table with a foreign key: people edit the set, or a value has attributes (label, order).
+- The list also stands in the code? Compare both when the app starts. Otherwise a value that only one side knows fails
+  later, in the middle of a job.
 - `enum` type: stable sets only. Values can be added and renamed but not removed, and a new value
   cannot be used in the transaction that adds it.
 
 ## Nullability and constraints
 
-- NOT NULL by default. Allow NULL only when "unknown" or "does not apply" is a real state, and say which.
+- NOT NULL by default. Allow NULL when "unknown" or "does not apply" is a real state, and say which. A writer refuses
+  stand-ins (`''`, `Unknown`, `N/A`, a 0 nobody measured), and one that works from empty fields writes nothing.
 - NULL is not equal to anything, passes a `check`, and is distinct in `unique` unless you write
   `unique nulls not distinct` (15+).
 - Make bad states impossible:

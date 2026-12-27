@@ -36,15 +36,20 @@ or when somebody asked for a plan.
 3. **Write the promises as things one can see.** "A second import adds nothing", not "import works".
 4. **For each, say how you will know the right answer** without asking the code: worked out by hand, a rule in the request, the
    old version, a second tool. No such way? That is a question for a person, not a test with a guessed result.
-5. **Start where it hurts most:**
+5. **Start where it hurts most.** For code an agent wrote, take the rows that fit from the `code-review` skill,
+   `references/common-mistakes.md`, and add these:
 
 | The change touches | Try at least |
 |---|---|
+| A new feature | One new record, from the click through the real entry point to the stored value and back on the screen |
 | Sign-in | Wrong, expired and missing logins are refused |
 | Permissions | What was refused stays refused, also when the check itself fails |
 | Saved data | Stop it half way, run it twice, feed it a broken file: nothing is lost or doubled |
 | Work at the same time | Two at once, cancel in the middle: nothing left running, nothing done twice |
 | Something others call | The old callers and the old saved data still work |
+| AI, an outside service, a fallback | The main path answered and not its fallback. What a person sees when both fail |
+| A dry run or preview | Nothing changed that the real run needs: queue, marks, counters |
+| Words about mode, schedule or delivery | The setting, the schedule and the message that went out say the same |
 | A screen | Use it by hand: empty, long text, an error, a phone, only the keyboard |
 | Money, dates, sums | Compare with a result worked out by hand |
 

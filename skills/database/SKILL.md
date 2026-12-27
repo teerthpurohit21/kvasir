@@ -20,8 +20,8 @@ and how it comes back.
    setting. Show the exact SQL, the row count it will touch and the undo. One yes covers one step.
 2. **Read the live database, not the description of it.** Columns, constraints, policies and functions
    drift from the repository and from docs.
-3. **Put the rule in the database.** NOT NULL, unique, foreign key and check constraints hold for every
-   script and second worker. A check in the app does not.
+3. **Put the rule in the database.** NOT NULL, unique, foreign key and check constraints, and a trigger for
+   `updated_at`, hold for every script and second worker. A check in the app does not.
 4. **Assume an ALTER TABLE blocks all reads until commit.** Set `lock_timeout`, keep it alone in a short
    transaction, and fill data separately in batches. One ALTER plus a whole-table UPDATE in one
    transaction locked a 700,000-row table for 9 minutes.
@@ -29,8 +29,9 @@ and how it comes back.
    column was deployed first and every page that used it failed.
 6. **Verify with the login and path production uses.** A check run as admin passed while the service
    login saw 0 rows, because row-level security bypasses the admin and returns empty, not an error.
-7. **Zero rows, a capped result and a failed read are three different things.** Data APIs can cap rows
-   silently (Supabase defaults to 1,000): page by a unique order until an empty page.
+7. **Unknown, none, capped and failed are four different things.** Null means that nobody read it; 0, false and an empty
+   list need evidence. Data APIs can cap rows silently (Supabase defaults to 1,000): page by a unique order until an
+   empty page, and compare with the count.
 8. **Filter, sort, page and aggregate in SQL.** One slow list read 31,000 rows and threw 21,000 away in
    application code.
 9. **Measure before tuning.** Get the query plan and the time of each step, then change one thing.
@@ -79,11 +80,14 @@ and how it comes back.
 - Pass values as parameters. Identifiers cannot be parameters: pick them from an allowlist.
 - Keep values in the type the driver expects. In psycopg use `id = any(%s)` with a **list**; a tuple is
   sent as a record or a bracketed list, not an array. Do not remove type conversions at this boundary while tidying.
-- Strip NUL characters before saving. Postgres rejects them in `text` and `jsonb`, and a rejected save
+- Strip NUL characters in the one helper that saves. Postgres rejects them in `text` and `jsonb`, and a rejected save
   lost results that had already been paid for.
-- Treat every value read as possibly NULL unless the column is NOT NULL. `a <> b` with a NULL is not true, so a join or view
-  loses the row without a word: `is distinct from` (SQLite: `is not`).
-- A view that every figure is read from is defined in one place, not copied into each migration that touches it.
+- Treat every value read as possibly NULL unless the column is NOT NULL. `a <> b` with a NULL is not true, so a join or
+  view loses the row without a word: `is distinct from` (SQLite: `is not`). A filter on a field that can be blank offers
+  "not known" with its count, or those rows vanish from every list.
+- Each view and function is defined in one file, not copied into every migration that touches it. Apply the files in a
+  named order and look the result up in the live catalogue: a migration that ran again put an old version back without
+  an error.
 - Compare times on one clock: database times with `now()` in SQL, app times in the app.
 - Escape `%`, `_` and `\` in user search text.
 - Read, compute, write needs one statement, or a lock and a fresh read inside one transaction.
@@ -92,22 +96,35 @@ and how it comes back.
 ## Syncs and backfills
 
 - Upsert on the source's id. Skip rows that did not change (`is distinct from`).
-- **Decide what happens to rows that are gone, blocked or changed at the source.** A sync that only adds
-  and updates left removed people active. Mark them, only after a complete, successful read.
+- **A null or an empty list that comes in means "not said"** unless this source owns the field: what is stored stays.
+  Two records of one subject are merged field by field. An older or partial source only fills blanks and never deletes
+  child rows, and what a person typed is never overwritten.
+- Every way to a row takes the same steps: created, found, and found because another worker was faster.
+- Parents before children. Child rows have their own unique key and are matched one by one: inserted again they double,
+  and delete-then-insert takes along whatever hangs on them.
+- **Decide what happens to rows that are gone, blocked or changed at the source.** A sync that only adds and updates
+  left removed people active. Mark a row as gone only after a complete, successful read with the same account and
+  filters as last time. A partial answer carries a flag that stops the comparison.
 - An empty or failed read never empties your copy. Stop if the count falls sharply.
 - A changed-since query does not report deletes: read the source's deleted list or compare all ids.
 - Advance the cursor only after the batch commits, and re-read a small overlap.
 - A backfill never moves the live cursor, and widening a sync does not bring in history.
-- One bad row is skipped, counted and logged; it does not stop the run.
+- One bad row is skipped, counted and logged, and does not stop the run. One bad field is left null and reported, and
+  its row stays.
 - Batch by id, commit per batch, make it safe to restart, and export old values before overwriting.
-- Fill blanks only. Never overwrite what a person typed.
+- **A backfill calls the function the live path uses,** not a second version of the rule in SQL. Its dry run puts every
+  row in exactly one named group, the groups add up to the total, and you read samples from the whole set.
+- **A data fix is done** when the path that wrote the bad rows is closed and a check counts new ones.
+- A new cleaning or matching rule first runs over every stored row without writing, and you read what it would change.
+  Before you prune history, find out what reads it.
 - **Keep what a person decided apart from what the program worked out,** in its own column or table. That goes for links between
   rows too. A rerun may then replace all of its own rows. Test it: choose, change something nearby, undo, and the choice still
   stands.
 - **A choice hangs on a key that code works out,** such as a cleaned-up name? Then a better rule for that key loses every choice
   made so far. Work the keys out again at the update and move the choices along in the same step.
-- Bulk-imported records arrive looking equally new and can swamp a "newest first" or ranking rule. Rank
-  on a real activity date, and dry-run the rule on live data with counts per group.
+- **A bulk run makes every row look new** and pushes the rest out of "the newest 2,000". See first which lists sort or
+  cut by a column it touches, such as `updated_at`. Rank on a real activity date, and dry-run the rule on live data with
+  counts per group.
 - Keep the copy in its own schema or tables; your app's own fields live beside it, so a resync cannot
   wipe them. Never write into another project's tables.
 
@@ -116,7 +133,11 @@ and how it comes back.
 - New tables get row-level security on, policies for who may read and write, and only the grants the
   service needs (include delete if a rerun deletes). On Supabase, a table in `public` without RLS is
   open to anyone holding the public key; the service role key skips RLS and stays on the server.
-- A view runs with its owner's rights: create it `with (security_invoker = true)`.
+- A view runs with its owner's rights: create it `with (security_invoker = true)`. A materialized view has neither that
+  option nor row rules: keep it out of the exposed schema, or revoke it from the public roles.
+- **Dropped and created again means default rights again:** everyone may run a new function, while `create or replace`
+  keeps its grants. Drop, create, grants and revokes stand in one file and one transaction, for views, materialized
+  views and functions. Then run the host's security advisor.
 - A `security definer` function sets `search_path`, has `execute` revoked from `public` (on Supabase also from
   `anon` and `authenticated`), checks the user inside, and lives in a schema the data API does not show. Never add
   it only to silence a permission error.
@@ -153,9 +174,11 @@ and how it comes back.
 ## Before saying done
 
 - Definitions read back from the live database: columns, constraints, valid indexes, policies, grants.
-- Counts before and after, with skipped and failed rows, and the second run changed nothing.
+- Counts before, after and at the source, with skipped and failed rows, and the second run changed nothing.
 - The service login can read and write what it should, and no more.
-- New or changed queries ran against a real database. A fake or a skipped test does not prove SQL.
+- New or changed queries **and functions** ran on a real database, the writing ones in a transaction that was rolled
+  back. Creating a `plpgsql` function finds only syntax errors; a wrong column shows when that line runs. A fake or a
+  skipped test does not prove SQL.
 - A faster query returns the same rows as the old one; give both timings.
 - State what was applied, what is only written, what was not checked, and how to undo.
 
@@ -167,5 +190,5 @@ and how it comes back.
 | `references/migrations.md` | live table changes, locks, backfills, deploy order, undo |
 | `references/speed.md` | slow query or page, indexes, EXPLAIN, pools, blocked queries, bloat |
 | `references/other-stores.md` | Prisma, Drizzle, SQLAlchemy, Django, Hibernate; MySQL, SQLite, Redis, MongoDB, search and analytics stores |
-| `references/pipelines.md` | imports, exports, scraping, reports, dbt, spreadsheets, a first prediction model |
-| `references/scaling.md` | replicas, partitions, shards, isolation levels, events between services, backups |
+| `references/pipelines.md` | imports, exports, scraping, reports and their figures, data checks, dbt, spreadsheets, a first prediction model |
+| `references/scaling.md` | replicas, partitions, shards, hot counters, several places that write, isolation levels, events between services, backups |

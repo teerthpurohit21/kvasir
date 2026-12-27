@@ -1,6 +1,6 @@
 ---
 name: code-quality
-description: Load first, before writing or changing code in any language, and for "clean code", "is this good code", "refactor", "simplify", "too complex", "add tests", "what should I test", "set up linting, formatting, types, hooks or CI checks", "deslop", "clean this up", "strict quality check", "thermo-nuclear". Keeps code easy to read, safe to change and free of slop, and watches it while it is written. To judge someone's change or pull request use code-review.
+description: Load first, before writing or changing code in any language, and for "clean code", "is this good code", "refactor", "simplify", "too complex", "add tests", "tdd", "what should I test", "set up linting, formatting, types, hooks or CI checks", "deslop", "clean this up", "strict quality check", "thermo-nuclear", "improve the architecture". Keeps code easy to read, safe to change and free of slop, and watches it while it is written. To judge someone's change or pull request use code-review.
 ---
 
 # Code quality
@@ -104,9 +104,9 @@ New project? Do the setup in `references/tooling.md` on the first day. It takes 
 | You need | Open |
 |---|---|
 | Rules and traps for one language: Python, TypeScript, Go, Java, Kotlin, C#, Swift, PHP, Ruby, Rust, C and C++, others | `references/languages.md` |
-| To decide what to test and how, or to judge a test | `references/testing.md` |
+| To decide what to test and how, to work by "TDD", or to judge a test | `references/testing.md` |
 | Formatter, linter, type checker, hooks, CI gates, limits that only get stricter | `references/tooling.md` |
-| "Deslop", "clean this up", the last pass over your own change | `references/cleanup.md` |
-| "Be strict", "thermo-nuclear", "is this well designed", an audit, a codebase you inherited | `references/deep-quality.md` |
-| To shape a new module or repair a structure | the `build` skill, `references/module-design.md` |
+| "Deslop", "clean this up", "what did we put off", the last pass over your own change | `references/cleanup.md` |
+| "Be strict", "thermo-nuclear", an audit, a codebase you inherited | `references/deep-quality.md` |
+| "Improve the architecture", to shape a new module or repair a structure | the `build` skill, `references/module-design.md` |
 | To review a change someone made | the `code-review` skill |

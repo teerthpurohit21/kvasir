@@ -15,8 +15,9 @@ High total with tiny mean means too many calls: fix the caller.
 ## Reading a plan
 
 `explain (analyze, buffers) <query>` **runs the statement**. For a write, wrap in `begin; ... rollback;`
-and remember it holds its locks meanwhile. Use real parameter values, including the biggest case.
-`actual time` and `rows` are per loop: multiply by `loops`. Read from the innermost node outwards.
+and remember it holds its locks meanwhile. Use real parameter values at real size: the biggest customer, and a broad
+search word that half the rows contain. `actual time` and `rows` are per loop: multiply by `loops`. Read from the
+innermost node outwards.
 
 | Sign | Means | Fix |
 |---|---|---|
@@ -29,6 +30,7 @@ and remember it holds its locks meanwhile. Use real parameter values, including 
 | Index Only Scan, high "Heap Fetches" | visibility map stale | vacuum the table |
 | "Heap Blocks: lossy" | bitmap did not fit in memory | tighter index or `work_mem` |
 | many buffers for few rows | bloat, poor order or wide scan | better index; check bloat |
+| CTE Scan over many rows | a `with` part used twice is worked out whole, before your filter | filter inside it, or `not materialized` |
 
 A sequential scan of a small table, or of most of a table, is correct. Set `work_mem` for one
 transaction (`set local`), not globally: every sort in every session may use it.
@@ -45,8 +47,12 @@ transaction (`set local`), not globally: every sort in every session may use it.
 - GIN: `jsonb` containment `@>`, arrays, full-text. Scalar jsonb key: index `((data->>'key'))` instead.
 - Trigram: `create extension pg_trgm;` then `using gin (name gin_trgm_ops)` for `ilike '%abc%'`. Terms
   under 3 characters get little help.
-- Expression: the query must use the same expression (`lower(email)`). A cast or function on a column
-  otherwise defeats its index.
+- Expression: the query must use the same expression (`lower(email)`). A cast or function on a column otherwise defeats
+  its index, and so does a function in place of its operator: `similarity(a, b) > 0.3` reads everything, `a % b` uses
+  the trigram index.
+- Vectors (`pgvector`): load the rows first, then build the index with enough `maintenance_work_mem`. A filter is
+  applied after the approximate search, so test with the narrowest one. Too few results: index the filter column, raise
+  `hnsw.ef_search`, and before version 1.0 switch on `hnsw.iterative_scan`.
 - Every index slows writes and takes space. Drop duplicates, and unused ones
   (`pg_stat_user_indexes.idx_scan = 0`) only after checking replicas and monthly jobs.
 
@@ -74,26 +80,38 @@ The sort columns must be NOT NULL. Ask for one row more to know if there is a ne
 ## Counts
 
 `count(*)` scans what it counts. Show "50+" using `limit 51`; use `pg_class.reltuples` for a rough total;
-keep a counter table if an exact one is shown often (one hot counter row serialises its writers: split it
-into several rows and sum).
+keep a counter table if an exact one is shown often (one hot counter row serialises its writers: see
+`scaling.md`).
 
 ## Writes
 
 - Insert many rows per statement or `copy`; update from a set:
   `update t set x = v.x from unnest($1::bigint[], $2::text[]) as v(id, x) where t.id = v.id;`
-- `on conflict (key) do update set ... where t.x is distinct from excluded.x` skips unchanged rows. One
-  statement may not touch the same row twice: deduplicate the batch first.
+- `on conflict (key) do update set ... where t.x is distinct from excluded.x` skips unchanged rows. If something reads
+  when a row was last seen, set that column for them too, or they never count as fresh.
+- One helper prepares every batch: the same columns in each row, and one row per key, the newest. One uneven row or one
+  double refuses the whole batch.
+- An upsert needs a value for every required column. To change some columns of known rows, use `update`.
 - Updates that change no indexed column are cheaper. A lower `fillfactor` helps hot, updated tables.
 
 ## Connections and poolers
 
 - Each connection is a server process. Sum pool size x processes x instances and keep it well under
   `max_connections`. A small pool that waits (with a bounded wait) beats a large one.
-- Parallel reads times users can empty the pool while the server is idle. Watch pool wait time.
+- Parallel reads times users can empty the pool while the server is idle. Watch pool wait time. Sign-in gets a small
+  pool of its own, so that an import cannot lock everyone out.
+- The pool keeps a few connections open, throws one away after any connection-level error, and tests one that sat idle
+  before using it (psycopg `check_connection`, SQLAlchemy `pool_pre_ping`).
+- **The caller has a time limit of its own.** Supabase's data API stops a call after 3 seconds for `anon` and 8 for
+  signed-in users by default. Make the work smaller or split it into pages; a heavy function can carry its own
+  `statement_timeout`.
+- Supabase's direct address works over IPv6 only, unless the project has the IPv4 add-on. Try it from the machine that
+  will run the code, or take the session pooler (port 5432).
 - A transaction-mode pooler (Supabase port 6543) may give each transaction a different connection:
-  session `set`, `listen`, session advisory locks and temp tables break. Named prepared statements break
-  too unless the pooler supports them: turn them off (psycopg `prepare_threshold=None`, asyncpg
-  `statement_cache_size=0`, postgres.js `prepare: false`). Use session mode or direct for those.
+  session `set`, `listen`, session advisory locks and temp tables break, and a `set` stays behind for whoever gets that
+  connection next: use `set local` inside the transaction. Named prepared statements break too unless the pooler
+  supports them: turn them off (psycopg `prepare_threshold=None`, asyncpg `statement_cache_size=0`, postgres.js
+  `prepare: false`). Use session mode or direct for those.
 
 ## Stuck queries, locks, deadlocks
 
@@ -125,7 +143,7 @@ select relname, n_live_tup, n_dead_tup, last_autovacuum, last_autoanalyze
 - For a busy large table lower `autovacuum_vacuum_scale_factor` on that table. Never turn autovacuum off.
 - To shrink a live table: `repack (concurrently)` from Postgres 19, the `pg_repack` extension before that.
   `vacuum full` blocks reads and writes for the whole run.
-- `analyze` after a bulk load or backfill. Correlated columns:
+- `analyze` after a bulk load, a backfill or a refreshed materialized view. Correlated columns:
   `create statistics s (dependencies, mcv) on city, country from address; analyze address;`
 
 ## Wide rows and TOAST

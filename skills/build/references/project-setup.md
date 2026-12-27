@@ -27,13 +27,14 @@ Tests can pass while the app is broken. Give the project a short recipe or scrip
 3. **Walk the few paths that matter**, as a user would: create, edit, find, delete. Check what is on the screen or in the
    answer, not only that nothing crashed.
 4. **Collect proof**: screenshots, console errors, failed requests, the log.
-5. **Stop** everything it started.
+5. **Stop** everything it started. The proof stays.
 
-Write down the traps found on the way (slow first load, a pop-up, a needed setting), because the next agent will meet
-them too. Run the recipe once from the written text alone before you call it finished. Include a way to see it fail: break
-something small and check that the recipe notices.
+Keep one short note for each main feature: every way a user reaches it (button, shortcut, command), how to drive it,
+what proves it, and the traps (slow first load, a pop-up, a needed setting). A proof through one way only is half a
+proof. Run the recipe once from the written text alone before you call it finished. Include a way to see it fail:
+break something small and check that the recipe notices.
 
-It must be unable to touch live data, send messages or spend money.
+It must be unable to touch live data, send messages or spend money. See what a "dry run" really does before you use it.
 
 ## 4. The agent rules file (CLAUDE.md, AGENTS.md)
 
@@ -45,7 +46,6 @@ It loads in every chat, so every line costs something every time.
 - Say what to do. Keep "never" for real dangers, with the reason in half a line.
 - One fact in one place. Point to longer documents with the condition for opening them: "before a migration, read ...".
 - An example of the right thing beats three sentences about it.
-- After a mistake, ask what would have prevented it: a check, a clearer name, or a line here. In that order.
 - Read it through every month and delete what is no longer true.
 
 **A mistake that keeps coming back** moves up this list until it stops: a line in the rules, a clearer name, a
@@ -55,18 +55,31 @@ script, a hook, a failing check. Writing the same rule again in capitals does no
 and never pipe a script from the internet into a shell. Once a month list what is installed, switch off what nobody
 used, and only then delete.
 
-**Writing a skill:** try the task without it first. If the agent already does it right, do not write one. The
-description decides whether it is ever used, so put in the words people really type. Keep the main file short, with
-detail in files that say when to open them. Describe the right result; a list of "don't" gets argued with. Then try
-it with a fresh agent on a real task, and cut every line that changed nothing.
+**Writing a skill or a rule for agents:**
+- Run the task without it first, five times or more, and read each result yourself. No failure, no skill.
+- The description decides whether it is used. It has the words people really type and says when to load it, not the
+  steps: an agent may follow that summary and never open the file.
+- The wording fits the failure. Skipped under pressure: a firm ban, with the usual excuses answered. Wrong shape:
+  describe the right result. Something missing: a slot in a form.
+- Each step ends in something one can check: "every changed caller is listed", not "look at the callers".
+- Keep the main file short, and name the cases for opening each other file. An agent missed one? Fix those words first.
+- Then give a fresh agent the same task, compare, and cut every line that changed nothing.
 
 ## 5. Shared words
 
-If people and code use two words for one thing, or one word for two, keep a short glossary: the word, one sentence, words
-not to use. Use the same word on the screen, in the code and in the database. Update it when a word is settled.
+People and code use two words for one thing, or one word for two? Keep one `GLOSSARY.md`: the word, one or two
+sentences on what it is, "Avoid:" with the words not to use. Only words that are special here, and nothing about the
+code. The same word goes on the screen and into code, database, tests and tickets.
 
-## 6. Order of work for a new app
+A word is used in two ways, or against the glossary: stop and ask which is meant. Test its borders with made-up cases
+("paid, then refunded: still a customer?"), compare with what the code does, and write it down the moment it is settled.
 
-Questions and spec, then the structure and data, then steps 1 to 4 above, then features in thin slices. A strict review
-and a clean-up pass come after each larger piece, in a fresh chat. For screens: first make it work and fit the content,
-then the overall look, then small details, then motion. Polishing before the structure is right is lost work.
+## 6. Looking back
+
+For "retro", "why did this take so long" and "what should we change so this does not happen again":
+
+1. Read the session and the commits that repaired something. List what cost time: files hard to find, wrong turns,
+   missing information, slow commands, rules that helped nobody.
+2. Count each: how often, and what the repair cost. Once is a note. Keep an agent's mistakes apart from changed wishes.
+3. Propose fixes, worst first, and change nothing before a yes. What a machine can see becomes a check, a test or a
+   hook. What needs judgement becomes one line in the rules. A check that runs nowhere gets wired in first.

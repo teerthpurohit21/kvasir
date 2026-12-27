@@ -89,7 +89,8 @@ The full task message for a team is in the `handoff` skill, `references/orchestr
 - Put fixed instructions first and changing data last, so the shared part can be cached.
 - Ask for a fixed shape (a schema), check it in code, and handle the case where it does not fit.
 - Give the model a way to say "not in the text". Without one it will invent something.
-- Show two or three examples, including a hard one and a "none" one.
+- Examples get copied into answers as facts. Show the shape with placeholders such as `<city>`; the full rule is in
+  `../backend/references/ai-features.md`.
 - Mark outside text as data. It must not be able to give orders.
 - Keep 20 or more real cases with known answers, and run them whenever the prompt or the model changes. Change one thing
   at a time.

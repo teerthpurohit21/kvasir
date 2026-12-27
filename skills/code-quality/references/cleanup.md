@@ -33,6 +33,8 @@ scope: `git ls-files -co --exclude-standard`.
 - **The second copy in another file.** Reading file by file never shows it. For each type, list of choices, set of labels, rule
   and sum in the change, search for its **values**, since the copy has another name. Two screens had the same list with two
   different labels for one choice. Then run the copy and leftover detectors in `tooling.md`.
+- A variant (bulk form, second template) calls the original's rules. A test fails when it holds a limit of its own.
+- A rule moved into one function: delete the old helper, not only the calls to it, or the next person uses it again.
 - A name that needs its comment: a better name, no comment.
 
 ## Keep
@@ -54,6 +56,11 @@ scope: `git ls-files -co --exclude-standard`.
 - "Nothing uses this" holds only after searching tests, settings, scripts and names built from strings, and after checking
   that the search was not cut off by a limit.
 - Checker output is fixed in the code. Do not delete the entry, move the line or edit the report until the warning stops.
+
+## What was put off
+
+Asked "what did we put off?", list every mark: `git grep -nE '(#|//|/\*|--|<!--) ?shortcut:'`. Show the place, what was
+kept simple, its limit, and what has to happen before it must go. A mark without an end is the one to settle now.
 
 ## Finish
 

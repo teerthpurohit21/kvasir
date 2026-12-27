@@ -9,9 +9,9 @@ description: Load first, before looking at files, for any server-side work, such
 
 1. **Plan before the first edit.** One line for a one-line fix, a written checklist for anything larger.
 2. **Ask before anything hard to undo or visible to others.** One yes covers one step.
-3. **Evidence before "done".** Read back what you wrote; confirm what you deployed; say what you did not
-   check.
-4. **"Could not check" is not "none".** Return, log and show them as different things.
+3. **Evidence before "done".** Read back what you wrote; confirm what you deployed; say what you did not check.
+4. **"Could not check" is not "none".** Empty, not asked, skipped and failed are four answers: return, store, log and
+   show them apart. If every item failed, the whole run failed, with the reason.
 5. **A timeout does not prove that it failed.** The other side may have done the work. Check before repeating.
 6. **Save what you paid for or fetched before asking for more.**
 7. **Always test the second run**: the same job again, after a crash, and after the source changed.
@@ -27,7 +27,7 @@ description: Load first, before looking at files, for any server-side work, such
 | `system-design.md` | designing something new, sizing it, choosing a cache or queue, scaling |
 | `api.md` | adding or changing an endpoint, API contract or webhook |
 | `reliability.md` | retries, limits, queues, schedulers, consistency, stalls or observability |
-| `integrations.md` | paid calls, payments, sending messages, syncs, or browser logins |
+| `integrations.md` | reading from or writing to another service, paid calls, payments, sending messages, syncs, browser logins |
 | `ai-features.md` | chat, search over documents, extraction, agents with tools, MCP servers, testing AI answers |
 
 Other skills: writing good code and tests is `code-quality`, login and permissions `security`, every table, query, index and
@@ -46,7 +46,6 @@ the smallest version first: one program, one database, no queue, until something
 - Ask one short question when a request can be read two ways. A question says what the thing is, the problem,
   the options and your recommendation.
 - Check past decisions before asking or building. Do not reopen a settled one.
-- Match the process to the job: an urgent fix or a log line needs a short plan, not a full spec.
 - When the plan changes, update it first, with the reason. Do not rewrite its history.
 
 **Get a separate yes for each of these**
@@ -79,8 +78,7 @@ look for another way round.
 - State decisions you made without asking, so they can be overruled. Mark guesses as guesses.
 - Report what a paid run cost against the results saved, including waste.
 - Update the changelog and docs in the same task. Take times from the clock, not from memory.
-- After a mistake, record the root cause and the habit that prevents it. Check that list at the start of the
-  next task.
+- After a mistake, record the root cause and the habit that prevents it. Check that list at the start of the next task.
 - Keep checks proportionate: one full test run after your last edit, and no extra reviews or exports nobody asked for.
 - Clean up afterwards: test data, temporary services, diagnostic files, local servers.
 
@@ -97,10 +95,8 @@ look for another way round.
 
 - Put each write path behind its own switch, default off. Off means a logged dry run, not silence.
 - For large writes: a dry run with counts, approval, a small pilot, read it back, then the rest, and read all of it back.
-- Export the old values first and write the undo before the change. Keep a list of failed rows and resend only
-  those.
-- Read the live record just before writing, compare it with what you expected, and refuse if it moved. Local
-  copies are stale.
+- Export the old values first and write the undo before the change. Keep a list of failed rows and resend only those.
+- Local copies are stale. Read the live record just before writing, compare, and refuse if it moved.
 - Read back the exact thing you needed. A success code can hide a skipped item. Allow for a short delay before
   calling it missing.
 - Fill blanks only. Never overwrite a value a person entered, and never change an existing record as a side
@@ -119,6 +115,8 @@ The rest is in `references/integrations.md`.
 
 - Claim each item under a database lock before sending. After a crash mid-send, mark it "unknown, check first"
   and never resend it automatically.
+- Sent, but the record of it failed: answer success plus "record failed", repair the record, and block the item from
+  going out again.
 - Check duplicates, opt-outs, limits, permissions and attachments again at send time, on every send path, with
   one shared function. Things change between approval and sending.
 - If an opt-out, identity or duplicate check cannot be read, do not send.
@@ -141,11 +139,10 @@ The rest is in `references/integrations.md`.
 - A write that timed out is **unknown**. Look at the state on the other side before you send it again.
 - Retry only what is safe to repeat. For anything else use an idempotency key, or check first. The same key
   with different content is an error, not a replay.
-- Give every outside call a timeout, limited concurrency and one shared client per service. Long jobs must
-  survive one dropped connection.
+- Give every outside call a timeout, limited concurrency and one reused client per service. Threads share that client
+  only if its documentation says it is safe. Long jobs must survive one dropped connection.
 - Respect the wait the server asks for. On a daily quota, stop: short retries burn what is left.
-- Separate refusals: "already done" closes the item, "missing input" returns it for fixing, "could not reach"
-  retries.
+- Separate refusals: "already done" closes the item, "missing input" returns it for fixing, "could not reach" retries.
 - Stop a batch after several failures in a row. Give every batch a stop flag that is read before each item and
   survives a restart.
 
@@ -160,7 +157,8 @@ The rest is in `references/integrations.md`.
 - Re-queue a crashed job only if it provably stopped before the irreversible step.
 - Start a job after the database commit, not before: otherwise it runs before the row exists, or after a rollback.
   Give it ids, not objects.
-- A job that notes its error and then returns normally counts as a success. Note it, then raise it again.
+- A job that notes its error and then returns normally counts as a success. Note it, then raise it again. A run that
+  fetched 500 items and wrote none has failed too.
 - Save each unit as it finishes, so a deploy resumes instead of restarting. Keep nothing in process memory
   that must outlive a deploy.
 - Run schedulers and senders only where a role is set explicitly. A laptop on shared data will otherwise take
@@ -177,7 +175,7 @@ More in `references/integrations.md`.
 
 - Decide what a second run does to a row that is now changed, blocked or gone. Loads that only add and update
   leave it active for ever.
-- An empty or failed read of a source never empties your copy.
+- An empty, failed or partial read of a source never empties your copy.
 
 ## Database and migrations
 
@@ -188,8 +186,7 @@ More in `references/integrations.md`.
 
 ## Speed
 
-- Measure each step first. The usual causes are reads run one after another, a query per row, and a missing
-  index.
+- Measure each step first. The usual causes are reads run one after another, a query per row, and a missing index.
 - Batch reads and writes, and skip unchanged rows. Hold no transaction open during slow work.
 - Watch the connection pool: parallel reads times users can empty it while the server is idle. Bound the wait,
   reuse connections, and check for session locks or settings before changing the pooling mode.
@@ -201,14 +198,12 @@ More in `references/integrations.md`.
 ## Access, privacy and secrets
 
 - Enforce every permission on the server. Hiding a button protects nothing, and old tabs still have it.
-- Keep each rule in one function used by the API, workers and pages. Lists and actions use the same
-  eligibility check.
+- Keep each rule in one function used by the API, workers and pages. Lists and actions use the same eligibility check.
 - Fail closed for access, identity and sends. An empty allowlist means nobody. A fail-open choice is stated,
   agreed and logged.
 - A development login is off by default and refuses to start anywhere but locally.
 - Take the acting user from the session, never from the request body. Look the target up again.
-- Webhooks: verify the secret, answer with an error when you could not save so the sender retries, and ignore
-  repeats.
+- Webhooks: verify the secret, answer with an error when you could not save so the sender retries, and ignore repeats.
 - Keep personal data and keys out of URLs, logs, error text, fixtures and commits. HTTP libraries log full
   URLs. Scan staged changes for real names and secrets.
 - Block formulas in exported spreadsheets without breaking real values such as "+" phone numbers.
@@ -220,6 +215,8 @@ More in `references/integrations.md`.
 - One searchable line per event: ids, counts, seconds, stage and a reason code. Log every refusal, skip and
   swallowed error, with the provider's error code.
 - Log whether the irreversible step happened.
+- A failure gets its row too, in a table that exists before the work starts. An error column on rows that only success
+  creates stays empty for ever.
 - Store results people need later in a table. Logs and memory do not last.
 - Logging code must never be able to break the work.
 - Tell the user why nothing happened, in plain words, where they are looking.

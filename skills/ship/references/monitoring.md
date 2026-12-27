@@ -32,15 +32,13 @@ A detailed report about database and services goes to a protected address.
 - Requests, errors and time: the middle (p50) and the slow end (p95). Averages hide the bad ones.
 - The things that matter to the business: sign-ups, payments, sent messages, finished jobs. A flat line at zero is
   an alarm that no technical number shows.
-- For jobs: did it run at all, how long, how many items, what it cost. Alert when it did **not** run.
+- For jobs: did it run at all, how long, how many items, what it cost. Alert when it did **not** run, failed twice in a
+  row or brought nothing new. A planned skip is "skipped", not a failure.
 - Few labels, and no ids, addresses or links among them: each new value costs money.
 
 Starting points for alerts, to be tuned: errors over 1%, p95 over 2 seconds, memory over 90%, disk over 80%, oldest
 waiting job over 10 minutes. Wake someone only for "users cannot use it". Everything else goes into a daily list. An
-alert says what to look at first; one that nobody acts on gets removed.
-
-A dashboard answers four questions: is it healthy, where is it tight, what changed, what do I do? Every chart has a
-unit and a line for "too much".
+alert says what was measured, the limit and what to look at first; one that nobody acts on gets removed.
 
 ## Speed as people feel it
 

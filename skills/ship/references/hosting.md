@@ -35,7 +35,8 @@ Do not let functions call each other in a chain, and do not use `setInterval` fo
 
 **Cron:** times are usually UTC. Runs can overlap, repeat or be skipped, and a failed run is often not tried again.
 Free plans may allow only one run a day. An address that cron calls checks a secret, and refuses when the secret is
-not set. When you move a schedule, remove the old one in the same step, or the job runs twice.
+not set. When you move a schedule, remove the old one in the same step, or the job runs twice. A schedule runs the code
+where it is kept (GitHub Actions: only the default branch), so merge or redeploy there too, and not during a run.
 
 **Queues:** messages expire after hours or days. A queue in Redis needs `noeviction`; with a cache setting it drops
 jobs silently. Alert on the age of the oldest message.
@@ -53,11 +54,15 @@ jobs silently. Alert on the age of the oldest message.
 | What | Header |
 |---|---|
 | Files with a hash in the name | `public, max-age=31536000, immutable` |
-| Pages for everyone | `public, max-age=0, s-maxage=60, stale-while-revalidate=600` |
+| Pages for everyone | `public, max-age=0, s-maxage=60, stale-while-revalidate=600, stale-if-error=86400` |
 | Anything personal | `private, no-store` |
 
-- Never keep HTML for a year: it points at files that will be gone.
-- Keep old script files for a while after a deploy, since open tabs still ask for them. Or reload once when loading one fails.
+- `stale-if-error` keeps the old page up while your server fails, on hosts that know it (Vercel, Cloudflare).
+- The edge stores one copy for each key. Let only the query values into it that change the answer, in a fixed order, and
+  never `Vary` on `User-Agent` or `Cookie`. Purge by address or tag, in steps, or everyone hits your server at once.
+- Keep old script files for a while after a deploy, since open tabs still ask for them. One fails to load? Show a bar
+  ("New version, reload") and leave the reload to the person, who may be typing. Vite reports it as
+  `vite:preloadError`. See once that your handler is really called.
 - See what happens: `curl -sI <address>` shows `cache-control`, `age` and the host's cache header. A `set-cookie` usually stops
   shared caching.
 

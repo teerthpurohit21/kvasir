@@ -78,14 +78,15 @@ Names and defaults change. Check the documentation of the installed version befo
   table first, then grant them on named columns. A column grant does nothing while the grant on the whole table
   exists.
 - Never decide by `user_metadata`: people can change it. Use `app_metadata`, or a table that people cannot write to.
-- A view skips the row rules of its tables. Create it `with (security_invoker = true)`.
+- A view skips the row rules of its tables. Create it `with (security_invoker = true)`. A materialized view can have
+  none: revoke `select` on it from `public`, `anon` and `authenticated`.
 - A `security definer` function in `public` is an open address. Move it to a private schema, set `search_path`, check the user
   inside.
 - The service or secret key skips all rules: server only.
 - Storage has its own policies. Replacing a file needs insert, select and update.
 - On the server, check the user with a call that verifies the token. The stored session alone can be faked.
 - A signed-out or removed user may keep a valid token until it expires. Keep the lifetime short where that matters.
-- Run the built-in security advisor after every change to tables.
+- Run the built-in security advisor after every change to tables, views or functions.
 
 ## Firebase
 

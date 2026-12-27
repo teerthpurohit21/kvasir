@@ -12,7 +12,7 @@ Going live is a series of small steps. Do them in order, one new thing at a time
 1. **Nothing goes public, costs money or replaces something live without the user's yes.** Say what will happen,
    what it costs and how to undo it.
 2. **Know the way back before you go forward**, and have tried it once.
-3. **Pushed is not live.** Look at the real address and find the thing you just changed.
+3. **Pushed is not live.** See that the deployment serves your commit, then find your change at the real address.
 4. **Settings and secrets live at the host**, not in the code. Every place has its own.
 5. **The server forgets.** Files written to its disk and things kept in memory disappear. Data goes in a database,
    files in storage.
@@ -25,9 +25,9 @@ Going live is a series of small steps. Do them in order, one new thing at a time
 
 For a first time, go through this with the user step by step. Say in one sentence what each step is for.
 
-1. **It builds cleanly.** Run the production build on your own machine (`npm run build` or the project's own) and
-   start that build. The development mode hides errors.
-2. **It starts from nothing.** Clone it into a new folder and follow the README. What is missing there will be missing online.
+1. **It builds cleanly.** On your own machine, run the exact build and start commands that the host will run. The
+   development mode hides errors.
+2. **It starts from nothing.** Clone it into a new folder, follow the README. What was never committed is missing here.
 3. **Settings are outside the code.** `.env.example` lists every name. The app stops at start with a clear message
    when one is missing.
 4. **The code is on GitHub** (or similar), without `.env`, keys or databases. Check that before the first push.
@@ -68,6 +68,7 @@ limits and costs: `references/hosting.md`.
 - Checks are green on exactly this version. Nothing unrelated is in it.
 - Data changes run first, in a form the old code can live with (`database` skill). Old code, new code and open
   browser tabs overlap.
+- A route changes or goes: find who calls it, in every repository and in the request log, and move them first.
 - Risky or unfinished parts sit behind a switch that is off, with a safe value in the code for when the switch cannot be read.
 - No important job is running that a restart would cut.
 - Write the way back in one line: the button or command, and what it does not undo.
@@ -92,7 +93,7 @@ Find the stage first: build, start, health check, or running. Read **that** log.
 
 1. A setting is missing online, or was added after the last build. Settings that end up in the browser need a new build.
 2. The app listens on `localhost`. It must listen on `0.0.0.0` and on the port in `PORT`.
-3. A package is listed for development only, or the lock file is out of date.
+3. A package is listed for development only, the lock file is missing or old, or two requirements files disagree.
 4. Another language version than yours. Pin it.
 5. `Button.tsx` and `button.tsx` are the same file on your machine and two different ones on Linux.
 6. The wrong folder or build command in a repository with several projects.

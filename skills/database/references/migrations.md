@@ -43,7 +43,8 @@ Views, functions and integrations count as old code: search the repository, `pg_
 - Copy inside one `update`, not by reading into the app and writing back later: that overwrites newer edits.
 - Once only the new column is written, the old one is stale. Going back to the old code then needs a plan for the
   rows in between.
-- Never edit a migration that has run anywhere. Write a new one.
+- Never edit a migration that has run anywhere: it changes nothing there. Write a new one, and ask the live catalogue,
+  not the pipeline, whether it arrived.
 
 ## Recipes
 **Column.** A constant or stable default (`'new'`, `now()`) does not rewrite. A volatile one
@@ -145,7 +146,7 @@ applied, or make the code tolerate the missing column. Check the logs after depl
 Write it before applying. A dropped column or overwritten value only comes back from an export or backup: `create
 table contact_email_bak as select id, email from contact where ...;` (in a schema the app cannot reach, because a
 copy has **no** access rules; delete once confirmed). Before replacing a live function or view, save
-`pg_get_functiondef` or `pg_get_viewdef`.
+`pg_get_functiondef` or `pg_get_viewdef`, and its grants.
 
 ## Read back
 ```sql

@@ -38,7 +38,7 @@ Public is for ever: copies exist within minutes.
    inside gets cancelled anyway.
 3. **Look for** `.env`, key files, databases, customer data in test files, internal addresses, private names and
    mails, paths with your user name, screenshots, information about the author inside documents. Text search does
-   not see inside pictures and PDFs: open them.
+   not see inside pictures and PDFs: open them. Authors: `git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u`.
 4. **Add:**
    - `LICENSE`. Without one nobody may use it. **MIT**: short, do what you like, keep the notice. **Apache-2.0**:
      the same with a patent grant. **GPL-3.0**: changed versions that are passed on must stay open. The owner

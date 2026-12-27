@@ -78,6 +78,9 @@ The basics are in `SKILL.md`. Also:
   It can run out while you still work, so a database constraint stays the real guard.
 - Pub/Sub forgets messages when nobody listens. Work that must happen goes in a stream or a job table.
 - When a popular key ends, let one caller rebuild it while the others get the old value.
+- Counting different visitors: `PFADD` and `PFCOUNT` (HyperLogLog) need at most 12 KB a key and are about 0.81% off, but
+  keep no list of members and can take none away. "The last hour" is one key per few minutes with an end time: `PFCOUNT`
+  counts several keys as one.
 
 ## Document stores (MongoDB, Firestore, DynamoDB)
 
@@ -92,6 +95,11 @@ The basics are in `SKILL.md`. Also:
 ## Search and analytics
 
 - Postgres full text and trigrams go a long way. Add a search engine when ranking, typing errors and filters matter,
-  and fill it from the database so that it can be rebuilt at any time.
+  and fill it from the database so that it can be rebuilt at any time. Feed it through an outbox (see `scaling.md`), and
+  alert when the time from saved to findable grows.
+- Texts and questions normally go through the same analyzer, the step that cuts text into words. Another analyzer or
+  another number of primary shards means building a new index.
+- Deep pages: Elasticsearch stops at 10,000 hits with `from` and `size` by default. Go on with `search_after` and a
+  point in time.
 - Column stores (ClickHouse, DuckDB, BigQuery, Snowflake) are for reports over many rows. Insert in large batches.
   Check what a query will scan before you run it, since that is what you pay for.

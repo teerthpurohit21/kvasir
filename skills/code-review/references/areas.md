@@ -13,18 +13,22 @@ Is every read limited? See the `database` skill.
 counted and visible? Does an empty source wipe good data? Do removed items leave? Is there a stop switch?
 
 **Calls to other services.** Timeout set? Retry only where repeating is safe, with a limit and a growing wait? What does
-the user see when it is down? Is the result of a paid call saved before anything else can fail?
+the user see when it is down? Is the result of a paid call saved before anything else can fail? Is every page read, and
+does anything notice a name that is missing on all items?
 
 **AI features.** Is output length capped? Do steps, cost and time have a limit in code? Is a rule in the prompt that
-belongs in code? Is the answer checked against a schema and against real ids? Can text from outside steer it? What
-does one run cost at full volume? Is the same input paid for twice?
+belongs in code? Does it ask for what the data holds or code can count? Is the answer checked against a schema and real
+ids? Is a cut-off answer an error, and can one see that a fallback answered? Can text from outside steer it? What does
+one run cost at full volume? Is the same input paid for twice?
 
 **Messages to people.** Can it send twice, to the wrong person, or at the wrong hour? Is there a dry run? Do tests and
 staging have any way to send for real?
 
 **React and screens.** Loading, empty, error and very long content? Does a save refresh every place that shows the
-value? In the removed lines: did a label, a focus style, a state or a reduced-motion rule go missing? Effects that
-set state from state? Stable list keys? Old answers arriving after new ones? Keyboard and focus?
+value? Effects that set state from state? Stable list keys? Old answers arriving after new ones? Keyboard and focus? In
+the removed lines: a label, an `alt`, a focus style, a state, a reduced-motion rule, a translation, a `button` that
+became a `div`? Each is a step back unless it now stands elsewhere. A shared part or colour changed: which screens use
+it, and did anyone look at them?
 
 **Login and permissions.** Checked on the server, for this record, in every route that reaches it? Do tokens expire? Are
 secrets out of code, logs, URLs and the browser bundle?

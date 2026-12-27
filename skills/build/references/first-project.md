@@ -92,8 +92,10 @@ Then widen, one slice at a time. New wishes go on a list, not into the step that
   see something else.
 - They type passwords and keys into the website or their own terminal, never into the chat.
 - Explain errors in one sentence of meaning before you fix them.
-- If they want to learn, let them make the next small change themselves and see it work. If they only want the
-  result, do not teach.
+- If they only want the result, do not teach. If they want to learn, let them make the next small change themselves.
+- **"Teach me X", over several chats:** ask what they want it for, and keep a small file with that and with what they
+  have shown they can do. Each time: the last thing again, one new idea from a source you name, and one short exercise
+  whose answer they can check at once.
 
 ## What to leave them with
 

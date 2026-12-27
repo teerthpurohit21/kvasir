@@ -19,14 +19,17 @@ bug, or one undecided design.
 ## Set up
 
 1. **Settle what they share before anyone starts**: field names, API shapes, table columns, words. Write
-   the shape down. Most rework comes from two agents building to different guesses.
+   the shape down. Most rework comes from two agents building to different guesses. What several of them must read
+   is read once, by one agent, and saved outside the repository; the others get the path.
 2. **Split by files owned, not by type of step.** Every file has one owner. Shared files (types, routes,
    config) have one owner too, or are add-only. One agent alone changes the database.
 3. **Give each agent its own working copy** (a git worktree) if they edit the same repo, and its own scratch folder,
    ports and test database. Check that the worktree folder is ignored by git, that it starts from your latest
-   commit, and that install and tests pass there **before** the first edit.
+   commit, and that install and tests pass there **before** the first edit. All start from one shared branch, and
+   each merges it into its own copy and tests again before it reports.
 4. **Match the model to the task**: small for searches, renames and running commands; middle for ordinary
-   code to a known pattern; largest for design, tricky logic and review.
+   code to a known pattern; largest for design, tricky logic and review. Name it in every dispatch: left out, the
+   agent usually gets yours, the expensive one.
 5. Write the team file. It is the memory of the operation, and it must survive you.
 
 ```markdown
@@ -55,8 +58,8 @@ Do now: <numbered steps, exact files and names>
 Wait for my "go" before: <step>, because <reason>
 Expect: <numbers or output that show it worked, for example 26 rows>
 Do not touch: <files, services, data>. Others are working in <...>; revert nothing you did not write.
-Rules: test first with <command>; no git writes; scratch folder <path>; ask if a name here is wrong.
-Budget: about 120k tokens. Read each file once, start editing early. Near the limit, stop at a clean
+Rules: test first with <command>; no git writes; start no agents; scratch folder <path>; ask if a name is wrong.
+Budget: at most 120k tokens. Read each file once, start editing early. Near the limit, stop at a clean
 point, write a handoff to <path>, and report.
 Report: what changed, the command you ran and its output, what you did not do or doubt. Under 200 words.
 ```
@@ -77,7 +80,8 @@ On every report, straight away:
 5. Tell the user only what they need: a decision, a result, a risk.
 
 - What checks is not what built. A checking agent gets the goal, the files and the exact checks, answers pass or
-  fail for each, and repairs nothing.
+  fail for each, and repairs nothing. It leaves files, index and branch as they are; to see another version it makes
+  its own temporary worktree. All findings then go to one fixer.
 - Set the number of rounds for build and review beforehand. No progress in three rounds: stop and ask.
 - Agents disagree? Report it, do not average it. Many agents agreeing is not proof either.
 - Everyone waits and nothing is finished? Look for a report that went to nobody, or two that wait for each other.
@@ -108,6 +112,7 @@ narrower task.
 | An agent worked round a broken shared function | Have the owner fix it once, then remove the workaround |
 | Long reading, no edits | Stop it. Restart with its plan and "start editing" |
 | Over budget | Take its handoff, start a fresh agent on what is left |
+| Stuck, or failed twice | More context, a smaller task or a stronger model. Never the same message again |
 | Tests fail after merging | The agent whose change broke them fixes it before anything new lands |
 | The same mistake twice | Put the rule in every task message, with what to do instead |
 | A crash in the middle of many records | Sort into done, failed, not tried and unknown. Look up "unknown" before any second try |
@@ -121,7 +126,7 @@ with your recommendation. No agent-by-agent story.
 ## Finish
 
 1. Bring the pieces together one at a time, in dependency order, testing after each.
-2. Run the full checks once on the whole.
+2. Run the full checks once on the whole. A copy or sync that deletes files at its target waits until they pass.
 3. Have a fresh agent review it, one that built none of it and sees only the diff and the goal.
 4. Stop what you started, remove worktrees with nothing unsaved in them, and close the team file.
 5. Report what was built, how it was proved, what is left, and what it cost if paid calls were made.

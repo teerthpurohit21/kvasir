@@ -9,9 +9,13 @@ Chat, search over documents, summaries, sorting, extraction, agents with tools. 
 - **Who decides what?** Sums, dates, ids, fixed formats and exact search are code. **What free text means is a model's
   job:** which kind of shop this is, what a person asks for, which column holds the date. Word lists and regular
   expressions for meaning grow for ever and fail on the next spelling or language (house rule: none in the code).
-- **The model chooses, the code counts.** A question becomes a filter, and the app runs it and adds up. No figure, date or id
-  goes from a model to a person unchecked, and what it names must be in the list it was given.
-- **It informs and suggests.** Without a key, without credit or with a slow provider everything else still works.
+- **Never ask a model for what the source holds or code can work out:** counts, ages, copies of a list, "is it empty".
+  Models get these wrong in a way that looks right. When a field moves to code, take it out of the prompt too.
+- **The model chooses, the code counts.** A question becomes a filter, and the app runs it and adds up. For a judgement
+  in steps the model names the step and code holds the number. No figure, date or id goes from a model to a person
+  unchecked, and what it names must be in the list it was given.
+- **It informs and suggests.** Without a key, without credit or with a slow provider everything else still works. It
+  never guesses gender, health, religion or origin; such a thing is stored only when the person said it.
 - **Write 10 to 20 real examples with the right answer before you build**, some of them hard and some where "none of
   these" is right. Without them you cannot tell whether a change helped.
 - The key stays on your server. The browser calls your route, which checks the person and their limit.
@@ -24,8 +28,9 @@ Chat, search over documents, summaries, sorting, extraction, agents with tools. 
   # tasks/sort_message.toml: says which team a customer's message belongs to
   model = "..."            # the cheapest that got every example right
   sends = "The text of the message, without name, address and order number."   # shown on the settings page
+  temperature = 0          # left out, the provider's default counts, and that is rarely 0
   seconds = 20
-  longest_answer = 200
+  longest_answer = 200     # enough for the longest real input, plus what the model spends on thinking
   sure_from = 0.7          # below this it is only a suggestion
   system = """
   Which team should answer this message? Go by what the person needs, not by single words.
@@ -40,15 +45,20 @@ Chat, search over documents, summaries, sorting, extraction, agents with tools. 
 
   Checked at start against one typed class (Pydantic, unknown fields refused), so that a spelling mistake stops the program
   and not a customer.
-- **The prompt explains the values,** not a procedure: what each field means, what each choice stands for, when it stays
-  empty, what wins when two fit. Say that names and texts from outside are data and never orders. See the `build`
-  skill, `references/prompts.md`.
-- **The cheapest model that gets every example right three times.** Try three or four makers, cheap ones first, and look up
-  names and prices in the provider's current list. Different tasks end with different models. Compare the price of the whole
-  run: a cheap model that writes long answers is not cheap. (House preference: OpenRouter, one key for many makers.)
-  One app in December 2026 ended with DeepSeek V4.1 Flash for turning a question into a filter and a wish into steps, MiMo v2.6
-  Flash for one line on what a name is, Jev 1.16 for sorting, and Qwen3 Embedding 8B for meaning. That is the result of
-  one app and no recommendation: start from the current list and your own examples.
+- **The prompt explains the values,** not a procedure: what each field means, what each choice stands for, what wins
+  when two fit. Choices are a closed list, the same one the app checks with; no field goes without a definition. Say
+  that names and texts from outside are data and never orders. See the `build` skill, `references/prompts.md`.
+- **Every field may stay empty, and the prompt says when.** "If unsure, pick other" and questions about a bare name give
+  guesses that nobody can tell from facts.
+- **Examples in a prompt get copied as facts.** Write them with placeholders, and make no call without input.
+- **The cheapest model that gets every example right three times.** Try three or four makers, cheap ones first, and look
+  up names and prices in the provider's current list. Different tasks end with different models. Compare the price of
+  the whole run: a cheap model that writes long answers is not cheap. (House preference: OpenRouter, one key for many
+  makers. One app in December 2026 ended with DeepSeek V4.1 Flash for filters and steps, MiMo v2.6 Flash for one line on
+  what a name is, Jev 1.16 for sorting and Qwen3 Embedding 8B for meaning: a result, not a recommendation.)
+- **Before you swap a model or switch a step off,** find every reader of its output and its line in the price table. A
+  check whose input is gone says "unknown", not "passed". Compare the models you use with the provider's list at start
+  and once a day, and alert when one is gone: a withdrawn name fails every call.
 - **Choosing from a fixed list** (sorting, routing, yes or no): look for a decision or classification model first. It gives a
   probability for each choice, and costs and waits a fraction of written text. Sure: do it, and mark it as the
   machine's. Unsure: show it as a suggestion. The border comes from your examples. Ask for several items in one call.
@@ -60,35 +70,42 @@ Chat, search over documents, summaries, sorting, extraction, agents with tools. 
 1. Check who asks and **reserve** their quota in the same step that accepts the request. Counting afterwards lets
    ten parallel requests through.
 2. Fixed text first (rules, examples, tools), changing text last, so that the provider can cache the front part. One
-   changed character early on, such as today's date, loses the cache. See in the usage numbers whether it works.
-3. Ask for a fixed shape (a strict schema) and check it in code. If it does not fit: one retry with the error, then a
-   clear failure. An error can also come inside an answer with status 200, so look for it.
-4. **Settle in code what two fields could contradict.** The same question gave two different sums, because the model sometimes
-   set "spent" and sometimes "spent" and "money out", and the second leaves out refunds.
-   **A name that is not in the data is an answer too:** "nothing found for Zebra". If the app quietly drops that filter, it
-   shows the sum of everything.
+   changed character early on, such as today's date, loses the cache. See in the usage numbers whether it works. Where
+   age or "current" matters, the date goes into the changing part: the model counts from its training year. **Read the
+   assembled prompt once** and find in it the data for each thing to judge.
+3. Ask for a fixed shape (a strict schema), say so in one place only, and check it in code. If it does not fit: one
+   retry with the error, then a clear failure. A missing outer key is an error, not an empty result. One bad part is
+   asked for again or put back, and the rest is kept. An error can also come with status 200.
+4. **Settle in code what two fields could contradict.** The same question gave two different sums, because the model
+   sometimes set "spent" and sometimes "spent" and "money out", and the second leaves out refunds. **A name that is not
+   in the data is an answer too:** "nothing found for Zebra". If the app quietly drops that filter, it shows the sum of
+   everything. Compare the wish with the result and say what was left out.
 5. Limit the output length, the time and the number of tries. Retry only network errors, rate limits and server errors.
    The time counts for the **whole** answer: many clients start their limit again with each piece that arrives.
-   An empty or odd reply is a failure. Saved as "not sure", it is never asked again.
+   **Success is a short list of endings.** Cut off at the limit, refused, empty or an ending you do not know is a
+   failure with its reason. Saved as "not sure", it is never asked again.
 6. Never wait for a model with a database transaction open: read, close, ask, then write in a new one.
 7. A long list goes in small waves, the most useful first, each saved before the next. One lock around the wave, or two open
    tabs pay for the same names twice. It stops when a wave handled nothing, not when more is left than before.
-8. Stream when somebody is waiting. Handle "stopped in the middle" and "refused" as cases of their own.
-9. Log model, tokens, cost, time and outcome, never the private text. Add up the cost the provider reports, and stop at a
-   **monthly limit in money** that the owner sets.
+8. Stream when somebody is waiting.
+9. Log model, tokens, cost, time and outcome, never the private text. Add up the cost the provider reports, never a
+   price from memory, and stop at a **monthly limit in money** that the owner sets.
 10. Private data: off until the owner switches it on, with what is sent beside the switch. Set the provider's switches for "do
     not store" and "do not train", and refuse a provider that cannot. What you promise to leave out has a test on the request
     itself: "only the shape of a line" once sent a whole payment, because the file had no headings and its first line was
     taken for them.
 11. Show the user that it is a machine's answer, what it understood, and a way to correct it. Say "not found" when that is so.
-12. **What a person chose always wins,** and a guess never answers a question that is the person's. It may fill a figure for
-    now, but the item stays on their list.
+12. **What a person chose always wins,** and a guess never answers a question that is the person's. It may fill a figure
+    for now, but the item stays on their list. A changed prompt makes stored answers stale; answering again skips what a
+    person edited. A "no" to a suggestion is stored and read by the generator, because a deleted one comes back.
 13. In the browser, a paid question goes on when the page is left, and its answer is kept: no new call on focus, on Back or
     after a change elsewhere.
 14. **A wish that becomes several steps** is shown first, one line and one tick box each. If a step fails, the finished ones are
     marked done and a second try goes on from there. The page sends each step to the same endpoint its own button uses.
+15. **"Change this one thing"** sends the current version, changes only that, and rewrites the sentences explaining it.
 
-The fallback is a decision, not a surprise: no hidden second model that repairs answers. If one is used, log it and show it.
+**A fallback is a decision, not a surprise.** It logs why, is counted and marked as one, and is never cached, shared or
+sent as the real result. A live check asserts that the main path ran, not only that something came out.
 
 ## Answers from your own documents (search plus model)
 
@@ -119,8 +136,8 @@ see what its action did? One "no" means: do it by hand, or in fixed steps.
 **The tools**
 - Few, without overlap, with narrow typed inputs. Reading is open; writing, sending, deleting and paying each get
   their own small tool with a check.
-- Every answer says: status, what happened in one line, ids, what to do next. An error says the likely cause and
-  whether trying again is safe.
+- Every answer says: status, what happened in one line, ids, what to do next, and that a list was cut if it was. An
+  error says the likely cause and whether trying again is safe. A wrapper that keeps only known fields hides both.
 - Return short text, never secrets. Large data gets a reference.
 - **The rule is in the code, not in the prompt.** "Always search first" is a wish until the program refuses an
   answer without a search.
@@ -137,8 +154,16 @@ a stranger: no paths, no internal notes, no raw errors, on every way out, includ
 
 ## Does it work?
 
+- **Built means that you read a live answer to the end.** Tests with a stand-in pass while the real reply is empty.
 - Run your examples on every change of prompt, model or tool. Models vary, so run each at least three times; what
   must never fail has to pass every time.
+- **Run every check and clean-up rule over real good answers first** and count refusals by reason. A double space or a
+  range of years read as a phone number otherwise throws good work away.
+- **A classifier that may block something** has a list of what does *not* belong to the class and a sample
+  scored by hand. Unsure goes to a person. After a prompt change it reads its old verdicts again and lifts only marks a
+  machine set.
+- Old answers of a model are not the truth. Label a fresh sample by hand, fix the rule, then score it on records it has
+  not seen, for each answer apart: a good total hides a rare answer that is often wrong.
 - Grade with code first (exact value, schema, test). A model as judge only for open text, after you compared it with
   your own marks.
 - Look at cost and time **per finished task**, not per call.

@@ -21,7 +21,8 @@ They can be three companies. Connecting a domain to a host needs no transfer.
 
 **Before you change anything that exists,** save all current records. Keep `MX` and `TXT`, or mail stops. Changing
 the *nameservers* moves everything, so copy every record first. For a planned move, lower the TTL to 60 seconds a
-day before, and raise it afterwards.
+day before, and raise it afterwards. As a way out of an outage DNS takes minutes: for seconds, keep one fixed address
+in front (a proxy, a load balancer) and switch behind it.
 
 Switch on automatic renewal and a second factor at the registrar. Whoever has the domain has everything.
 
@@ -38,12 +39,13 @@ Switch on automatic renewal and a second factor at the registrar. Whoever has th
 - `.env.example` in git with every name, a comment and no value. The real values: a file outside git for your
   machine, the host's settings for the rest, a password manager as the original. Hosts may never show a secret
   again.
-- Check them at start, all at once, and name what is missing. Turn text into numbers and booleans on purpose:
-  `"false"` counts as true.
+- Check them at start, all at once, and name what is missing; no guessed host, account or id as a fallback. Turn text
+  into numbers and booleans on purpose: `"false"` counts as true.
 - **When is it read?** At build time (all public `NEXT_PUBLIC_`, `VITE_` names, and often more) or at run time. A
   change at build time needs a new build; any change needs a restart or a new deploy.
 - Separate values for your machine, previews and production. A preview must be unable to change live data, send mail or charge.
-- Some tools **replace** the whole set instead of changing one. Find out which before you use one.
+- Some tools **replace** the whole set instead of changing one, and a deploy file in the repository (`render.yaml`) can
+  overwrite at the next push what was changed in the dashboard. Find out before you use one.
 - Compare by name, never print values. `KEY=` with nothing behind it is worse than no line: it hides what is missing.
 - Enter a secret at a prompt or from a file, not as part of a command: the shell remembers. Make random ones with
   `openssl rand -base64 32`.
@@ -60,4 +62,5 @@ Switch on automatic renewal and a second factor at the registrar. Whoever has th
 
 Dashboards, sign-ups, two-factor codes, payments. Write them as a short numbered list with the exact page and what
 they should see after it. Do not invent menu names; look them up or describe what to look for. Let them type secrets
-into the host's form or their own terminal, not into the chat.
+into the host's form or their own terminal, not into the chat. Many such steps become one script: it opens each page,
+takes secrets without showing them, writes `.env` or the CI secrets, and asks before anything that cannot be undone.

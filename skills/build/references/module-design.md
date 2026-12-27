@@ -32,18 +32,23 @@ Ask three things:
 
 For anything several others will use, sketch two or three really different versions of the calls before choosing: the
 fewest functions, the most common case in one line, the most flexible. Write the caller's code for each. Pick by which
-caller code reads best and which hides most. The first idea is rarely that one.
+caller code reads best and which hides most. Agents can sketch them, each with one of these aims.
 
 ## Repairing an old structure
+
+**A whole project to improve? The first answer is a list, and no file changes yet,** also when you are sure what is wrong:
+the owner may see a different part as the painful one.
+
+- Look first where the history shows the most changes:
+  `git log --since=6.months --name-only --format= | grep . | sort | uniq -c | sort -rn | head -20`.
+- Show up to five candidates, worst first: files, what hurts today with one real example, the change, a sketch of before and
+  after, and how sure you are (strong, worth a look, a guess). A bug you met on the way is a candidate of its own.
+- End by asking which one. Then settle its open decisions as in "Grill me" (`planning.md`) and build only that one:
 
 1. Say what hurts, with an example: "adding a status means editing nine files".
 2. Pin today's behaviour with a few tests at the outer edge.
 3. Move in small steps that each keep the tests green. Never mix moving with changing behaviour.
 4. For a big replacement: put the new one beside the old behind the same calls, move callers a few at a time, compare
-   results, then delete the old. Finish the deletion, or you now own two.
+   results, then delete the old. Finish the deletion, or you now own two. Where small pieces went behind one door,
+   test at that door and delete the tests of the pieces.
 5. Stop when the pain in point 1 is gone.
-
-## Decisions worth writing down
-
-Write a short record only when all three hold: it is hard to undo, a newcomer would wonder why, and there was a real
-alternative. The form is in `docs.md`.
