@@ -16,8 +16,8 @@ the same mistakes.
 | `backend` | Services, jobs, integrations, AI features, system design | lessons from real projects, system-design-skills, Vercel, ECC, *Computer Systems* |
 | `database` | Modelling, migrations, speed, scaling, other stores, pipelines | lessons from real projects, system-design-skills, Supabase, dbt, PostgreSQL documentation |
 | `security` | Login, permissions, secrets, input, agents, a check before going live | ECC, Vercel, Supabase, NIST password guidance |
-| `code-quality` | Good code in many languages, tests, tools, clean-up, strict review, the watcher | ponytail, deslop, thermo-nuclear review, ECC, *Clean Code*, *Unit Testing*, *Effective Rust* |
-| `code-review` | Judge a change, write the pull request | Alibaba open-code-review, ponytail, Matt Pocock's skills, superpowers |
+| `code-quality` | Good code in many languages, tests, tools, clean-up, strict review, the watcher | ponytail, deslop, thermo-nuclear review, Matt Pocock's tdd, superpowers, ECC, *Clean Code*, *Unit Testing*, *Effective Rust* |
+| `code-review` | Judge a change, write the pull request, the list of mistakes AI-written code makes most | the commits below, Alibaba open-code-review, ponytail, Matt Pocock's skills, superpowers |
 | `yama` | An independent tester: runs it, proves it, repairs nothing | Varuna |
 | `shani` | An independent security checker: borders, proof, what was not looked at | Varuna |
 | `debug` | The real cause of anything broken, flaky or slow | superpowers, Matt Pocock's diagnosing-bugs, own prompts |
@@ -27,7 +27,11 @@ the same mistakes.
 
 The main file (`SKILL.md`) of about 750 skills was read, each with a written verdict: used, already covered, or left
 out with the reason. Left out were mostly skills that drive one product (a slide tool, a trading service, a single
-company's interface) and contain no general lesson.
+company's interface) and contain no general lesson. The ones used most were read whole, with every file that belongs to them.
+
+**Commits teach what skills do not.** About 2,000 commits from 29 repositories, those whose message named a cause or a lesson, were
+read for this version. What came up again and again is ranked in `skills/code-review/references/common-mistakes.md`, and each rule
+stands in the skill where the mistake is made.
 
 ## Approaches considered
 
@@ -42,7 +46,7 @@ company's interface) and contain no general lesson.
    words in the current task and the project's own rules beat all of them.
 2. **A beginner can follow it, an expert is not slowed down.** Explain a technical word the first time it matters,
    in one line. Choose for people who cannot choose. Never talk down.
-3. **Short main file, detail on demand.** `SKILL.md` holds what every run needs, at most 250 lines (`frontend` 345).
+3. **Short main file, detail on demand.** `SKILL.md` holds what every run needs, at most 250 lines.
    A case that only some runs meet goes in `references/`, with one line saying when to open it.
 4. **Every line must change behaviour.** Cut what a good model already does unasked. Prefer a number, a check or an
    example to an adjective. State what to do; use "never" only for real guardrails.
@@ -76,16 +80,22 @@ lists stay in `code-quality` and `security`. What they add is a role.
 - **Silent when all is well,** no network, no packages, never repeats the value of a key it found.
 - Tests are in `tests/`. A new rule needs a case that fires and one that must stay silent.
 
-## The looks
+## No house look
 
-`skills/frontend/styles/` has seven finished example screens and a page to choose from, because a person without design
-experience cannot answer "which typeface?" but can point. They are examples to learn from and not a component library.
+The first version of `frontend` had seven finished looks to start from and a recipe for new ones: one large object on the main
+screen, one strong ground in the header. All of it came from a single app where it had worked. On other people's sites every
+result got the same coloured band with one giant figure in it, while the rest of the page stayed as it was. So:
 
-- Each comes from work that was tried and judged. A new one needs one idea that can be said in a sentence, differs from the others
-  in what leads the screen, and not only in colour, and says at the top what to keep and what to change.
-- One file each, no build, no network, light and dark (Night is dark only, Poster has one ground), usable by keyboard and on a
-  phone, text contrast measured.
-- The subjects are invented and all different, so that nobody takes the subject for the look.
+- **The skill holds a way of working and a floor of quality, never a look.** No example screens, no table of directions, no typeface
+  or colour to pick from. Rules that only fit tools for daily work are in `product-screens.md`.
+- **The person and their product decide.** A site that exists is refreshed and keeps its idea. The skill asks once when it is open
+  how far, what stays and how it should feel. The answers are kept in the project's `DESIGN.md`, where anyone can change a line.
+- **An example gets copied.** Questions and lists of possible answers open the range, a finished example closes it.
+- **How to test a change to this skill:** three different sites, and one site with three different people. The results differ from
+  each other, each owner knows their own site again, and the last section is better too, not only the header.
+- **A strong model skips the question.** Told "make it better and more modern", it was sure of itself, built something handsome and
+  put its guesses into the report. So section 4 of the skill is a gate with a condition that can be checked, and answers to the
+  excuses. After that four runs out of four looked at every page, asked, and changed nothing.
 
 ## Conflicts settled
 
@@ -100,7 +110,8 @@ experience cannot answer "which typeface?" but can point. They are examples to l
 | Language of the backend | Python, a house preference: the owner can read it and set it up. The page is TypeScript with Vite |
 | Size of an endpoint | One job and few inputs, rather than one address with many fields |
 | What free text means | Decided by a model whose prompt is kept as data, not by word lists or regular expressions in code |
-| References against the product's own look | Content and density from the references, identity from what the owner loves today |
+| Who decides how a site looks | The person, then `DESIGN.md`, then the site as it is, then its subject. Never the skill |
+| References against the product's own look | Arrangement, density and movement from the reference. Name, words, pictures and the idea people would miss stay |
 | Containers | Compose on one server is fine for a small product. Kubernetes only with many services and someone to run it |
 
 ## Not included

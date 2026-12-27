@@ -11,13 +11,13 @@ and values, and deserve the credit.
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx | MIT | frontend |
 | [unslop](https://github.com/heydamir/unslop) | Damir Sokolovsky | CC BY 4.0 | frontend |
 | [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) | Anthropic | Apache-2.0 | frontend |
-| [skills (better-*)](https://github.com/jakubkrehel/skills) | Jakub Krehel | MIT | frontend |
+| [skills (better-*, upskill)](https://github.com/jakubkrehel/skills) | Jakub Krehel | MIT | frontend, build |
 | [skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT | frontend |
 | [agent-skills (react-best-practices)](https://github.com/vercel-labs/agent-skills) | Vercel | MIT, stated in the README | frontend |
-| [system-design-skills](https://github.com/proyecto26/system-design-skills) | Proyecto 26 | MIT | backend, database |
-| [skills](https://github.com/mattpocock/skills) | Matt Pocock | MIT | build, debug, code-review, handoff |
-| [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | MIT | build, debug, handoff |
-| [ponytail](https://github.com/DietrichGebert/ponytail) | Dietrich Gebert | MIT | build, code-review |
+| [system-design-skills](https://github.com/proyecto26/system-design-skills) | Proyecto 26 | MIT | backend, database, ship |
+| [skills](https://github.com/mattpocock/skills) | Matt Pocock | MIT | build, code-quality, code-review, debug, handoff, ship |
+| [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | MIT | build, code-quality, code-review, debug, handoff |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | Dietrich Gebert | MIT | build, code-quality, code-review |
 | [open-code-review](https://github.com/alibaba/open-code-review) | Alibaba | Apache-2.0 | code-review |
 | [pstack (create-verification-skill)](https://github.com/cursor/plugins/tree/main/pstack) | Lauren Tan | MIT | build |
 | [cursor-team-kit (deslop, thermo-nuclear code quality review)](https://github.com/cursor/plugins/tree/main/cursor-team-kit) | Cursor | MIT | code-quality |
@@ -36,18 +36,11 @@ and values, and deserve the credit.
 | [claude-plugin](https://github.com/hostinger/claude-plugin) | Hostinger | MIT, stated in `plugin.json` | ship |
 | [creative-claw](https://github.com/CreativeClawCo/creative-claw-marketplace) | Creative Claw Co. | Apache-2.0 | build |
 | claude-code-setup, claude-md-management | Anthropic | Apache-2.0 | build |
-| Document skills (docx, pdf, pptx, xlsx) | Anthropic | proprietary, ideas only | build, database |
+| Document skills (docx, pdf, pptx, xlsx) and dataviz | Anthropic | proprietary, ideas only | build, database, frontend |
 | Render, Notion and OpenAI Codex skills | Render, Notion, OpenAI | partly none found | ship, build |
 
 unslop is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its ideas were changed, shortened and mixed
 with others. Where no licence was found, only ideas were used and no text.
-
-## Fonts
-
-The example looks in `skills/frontend/styles/` bring seven open fonts: Anek Latin (and the outline of one word in Anek
-Devanagari), Bricolage Grotesque, Hanken Grotesk, Overpass, Figtree, Spline Sans Mono and Anybody, as packed by
-[Fontsource](https://fontsource.org). They stay under the SIL Open Font License 1.1. Names and full text:
-[`OFL.txt`](skills/frontend/styles/fonts/OFL.txt).
 
 ## Tools that are run, not copied
 
@@ -62,8 +55,15 @@ Architecture for Design Systems* (Micah Godbolt), *Effective Rust* (David Drysda
 Perspective* (Randal E. Bryant, David R. O'Hallaron), *Effective Python* (Brett Slatkin), *The C Programming Language*
 (Brian W. Kernighan, Dennis M. Ritchie).
 
+## Numbers in the scripts
+
+`check-colors.js` uses the matrices for red- and green-blind sight by Gustavo M. Machado, Manuel M. Oliveira and Leandro A. F.
+Fernandes (2009) and the OKLab colour space by Björn Ottosson. The contrast limits in `check-page.js` are those of WCAG 2.2.
+
 ## Documentation
 
 PostgreSQL (lock levels, version facts), Vercel (function and cron limits), Next.js (`proxy`), Supabase (row-level
 security), Prisma (`undefined` in filters), NIST SP 800-63B-4 (passwords), Vite, SvelteKit, Render (disks), Spring
-(transactions), Expo (SecureStore) and Claude Code (hooks, plugins), read in December 2026.
+(transactions), Expo (SecureStore), Claude Code (hooks, plugins), MDN (browser support), GSAP (licence), anime.js, Playwright,
+Amazon SQS, S3 and load balancers, Celery, Redis, FastAPI, GitHub Actions, OpenTelemetry, the *Site Reliability Workbook* (alerts on
+error budgets) and RFC 8594 and 9745 (retiring an interface), read in December 2026.

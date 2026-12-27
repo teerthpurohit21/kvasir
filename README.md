@@ -20,7 +20,7 @@
   <a href="#install">Install</a> &nbsp;&nbsp;
   <a href="#never-built-anything-start-here">Never built anything?</a> &nbsp;&nbsp;
   <a href="#thirteen-skills">Skills</a> &nbsp;&nbsp;
-  <a href="#seven-looks-to-start-from">Looks</a> &nbsp;&nbsp;
+  <a href="#your-site-stays-yours">Design</a> &nbsp;&nbsp;
   <a href="#questions">Questions</a>
 </p>
 
@@ -61,12 +61,12 @@ Then say what you want. The right skill loads by itself.
 
 | Skill | What it does for you | Say something like |
 |---|---|---|
-| **build** | From an idea to proven software: questions, choosing the tools, a plan, small steps | "I have an idea", "make a plan, don't code yet" |
-| **frontend** | Screens and pages that are clear, fast and do not look AI-made. Web and phone | "make this page look better" |
+| **build** | From an idea to proven software: questions, choosing the tools, a spec, a plan, tickets, small steps | "I have an idea", "grill me about this" |
+| **frontend** | Screens and pages with a character of their own: designs, refines, animates and reviews them. Web and phone | "make this page look better" |
 | **backend** | Servers, jobs, payments, messages, AI features, system design | "send a reminder every morning" |
 | **database** | Tables, safe changes to live data, slow queries, imports, spreadsheets | "this query is slow" |
 | **security** | Login, permissions, secrets, uploads, and a check before going live | "is this safe", "I leaked a key" |
-| **code-quality** | Good code in 15 or more languages, tests, and a watcher that looks at each edit | "clean this up", "what should I test" |
+| **code-quality** | Good code in 15 or more languages, tests first, clean-up, a very strict review, and a watcher that looks at each edit | "clean this up", "be strict" |
 | **code-review** | Judges a change and explains it in plain words. Writes the pull request | "review my last commit" |
 | **yama** | An independent tester. Runs what was built and tries to break it | "ask Yama if this really works" |
 | **shani** | An independent security checker for your own app | "ask Shani to check the login" |
@@ -77,31 +77,53 @@ Then say what you want. The right skill loads by itself.
 
 To call one yourself in Claude Code, type its name: `/kvasir:build`.
 
-## Seven looks to start from
+## Your site stays yours
 
-You do not need to know the name of a typeface. Point at a picture and say **"use the style Line for my app"**. The agent keeps
-the idea and gives it your colours, your sign and your content.
+There is no Kvasir look. How a page looks comes from you and from what you already have, so the skill looks at every page
+first and then asks: how far should it go, what must stay, how should it feel? We made up a small budget app and gave it to the
+skill three times, each time with a different wish:
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/readme/line.webp" alt="A shop's year: coloured bars hang from one heavy line, November is open and shows its parts"><br><b>Line</b><br><sub>Money, stock, a whole and its parts</sub></td>
-    <td width="33%"><img src="docs/readme/stage.webp" alt="A theatre's bookings: a deep aubergine band with the numbers standing on the bars"><br><b>Stage</b><br><sub>Bookings, events, projects</sub></td>
-    <td width="33%"><img src="docs/readme/sum.webp" alt="A joiner's job written as a sum on a dark red cover, with the answer in large figures"><br><b>Sum</b><br><sub>Jobs, invoices, prices</sub></td>
+    <td width="50%"><img src="docs/readme/one-before.webp" alt="The budget app before: four white boxes with totals, eight pale yellow envelopes with thin bars, a list of payments."><br><sub><b>Before</b></sub></td>
+    <td width="50%"><img src="docs/readme/one-calm.webp" alt="The same app, calm: the envelopes stand open and a blue slip shows how much money is left in each. No boxes, a lot of empty room."><br><sub>"Keep my envelopes and the blue. Calm, lots of room, I don't like things that move."</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/readme/tray.webp" alt="A training diary: white cards in soft grey trays, one huge number, a calendar in orange"><br><b>Tray</b><br><sub>Habits, health, every day</sub></td>
-    <td><img src="docs/readme/till.webp" alt="A cafe's till: one typewriter-like typeface, thin lines, bars that come apart"><br><b>Till</b><br><sub>Shops, logs, people who love detail</sub></td>
-    <td><img src="docs/readme/poster.webp" alt="A festival page: band names in orange and white on sea green, as wide as each band plays long"><br><b>Poster</b><br><sub>Events, launches, small places</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/readme/night.webp" alt="A bus control room at night: warm dark brown, only the data has colour"><br><b>Night</b><br><sub>Watched for hours, always dark</sub></td>
-    <td><img src="docs/readme/line-dark.webp" alt="The shop's year in dark green"><br><b>Line</b>, dark</td>
-    <td><img src="docs/readme/till-dark.webp" alt="The cafe's till in dark green"><br><b>Till</b>, dark</td>
+    <td><img src="docs/readme/one-lively.webp" alt="The same app, playful: envelopes in strong colours with stamps, banknotes sticking out, and seven coins to throw into them."><br><sub>"Something new is fine, but the envelopes stay. Colourful and playful, my kids use it too."</sub></td>
+    <td><img src="docs/readme/one-exact.webp" alt="The same app as one sheet of accounts: small figures in columns, sums with lines under them, every payment in view, no pictures."><br><sub>"I am an accountant and have it open all day. Everything in view at once, no pictures."</sub></td>
   </tr>
 </table>
 
-To try them, press the green button Code above, then Download ZIP, unpack it and open `skills/frontend/styles/index.html` in your
-browser. You have a picture or a site you like better? Send that instead. It always wins.
+- Your answers go into a small file, `DESIGN.md`. Change any line, and the next change to the site follows it.
+- Say **"you decide"** and it decides, and tells you what it assumed.
+- You have a picture, a video or a site you like? Send it. It says more than any word.
+
+**Want a page that moves? Say so.** We made up a pottery studio's site (top left) and asked for "richly animated, a page people
+scroll just to see what happens next". You push the clay with the mouse or a finger. It becomes a pot, goes through the kiln,
+and waits at the end for your glaze:
+
+<img src="docs/readme/moves.webp" alt="Six pictures. First the old page: a plain orange band, Welcome to Kiln and Clay, four small flat pots on a shelf. Then five moments of the new page while scrolling: a lump of clay on a turning wheel, eight wheels with pots growing on them, a closed brick kiln with Day 18 on it, a glazed vase in front of the huge word VASE, and the visitor's own pot with four glazes to choose from.">
+
+The skill picks what does the job with the least: plain CSS, anime.js, GSAP, Motion or 3D. Where movement is switched off, a still
+version appears. Say nothing about movement, and nothing moves by itself.
+
+## One set instead of a pile
+
+Two skills for the same job give your agent two different orders. Kvasir learned from the best known ones and from about 2,000
+commits of real projects, and settled what to do where they disagree. It is written to do the work of these:
+
+| If you use | You find it in |
+|---|---|
+| brainstorming, grilling, writing plans, specs and tickets, prototypes, a shared glossary, a check that proves the app works | **build** |
+| frontend-design, impeccable, taste-skill, unslop, the better-\* set, Emil Kowalski's animation skills, dataviz | **frontend** |
+| the system-design set: interfaces, caches, queues, scaling, failures, monitoring | **backend**, **database** |
+| tdd, deslop, thermo-nuclear review, ponytail, codebase design | **code-quality**, **build** |
+| code review, answering a review, writing a pull request | **code-review** |
+| systematic debugging, diagnosing bugs | **debug** |
+| handoffs, several agents at once, worktrees | **handoff** |
+
+Try it beside them for a few days, then switch off what you no longer miss. Keep the ones that **do** something: hosting
+tools, office files, browsers, note apps. The people behind all of these are in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 ## A checker that did not build it
 
@@ -185,7 +207,7 @@ replaced by "rest of the code here".
 - By hand, from inside any project: `git add -N .`, so that new files count, then
   `git diff main | node <path to kvasir>/skills/code-quality/scripts/watch.js --diff`
 
-What the other two scripts do is in [`SECURITY.md`](SECURITY.md). A video file stays with you, but the pictures and words the
+What the other three scripts do is in [`SECURITY.md`](SECURITY.md). A video file stays with you, but the pictures and words the
 agent reads from it go to your AI provider.
 
 </details>
@@ -215,5 +237,4 @@ not in a public issue.
 ## Licence and credits
 
 [MIT](LICENSE). Use it, change it, share it, and keep the notice. The people and projects whose ideas went into this are in
-[`THIRD_PARTY.md`](THIRD_PARTY.md). The fonts of the example looks have their own open licence:
-[`OFL.txt`](skills/frontend/styles/fonts/OFL.txt).
+[`THIRD_PARTY.md`](THIRD_PARTY.md).
