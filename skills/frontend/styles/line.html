@@ -35,7 +35,7 @@ body { background: var(--page); color: var(--ink); font: 16px/1.45 "Anek Latin",
 :focus-visible, .month:has(:focus-visible) .bar { outline: 3px solid var(--press); outline-offset: 2px; }
 .unseen { position: absolute; opacity: 0; pointer-events: none; }
 
-header { border-top: 5px solid var(--rule); }
+header { margin-top: clamp(16px, 2.2vw, 30px); border-top: 5px solid var(--rule); }   /* ground above the line, or the sign looks cut off */
 header .shell { display: flex; align-items: start; gap: 28px; }
 .mark { flex: none; width: 107px; margin: -5px 12px 0 0; fill: var(--rule); }
 nav { display: flex; min-width: 0; overflow-x: auto; }

@@ -1,6 +1,6 @@
 {
   "name": "kvasir",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Thirteen skills that take you from an idea to safe, tested, live software: build, frontend, backend, database, security, code-quality, code-review, yama, shani, debug, ship, video and handoff. Written so that beginners can use them.",
   "author": { "name": "Teerth Purohit" },
   "homepage": "https://github.com/teerthpurohit21/kvasir",

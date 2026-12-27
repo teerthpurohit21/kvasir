@@ -54,7 +54,8 @@ These hold for a look of your own as well.
 ## Where each goes wrong
 
 - **Line:** a line on top of every small thing. It belongs to the window, the drawing and the sheets. The mark hangs from it
-  exactly: the same thickness, the same colour, no gap.
+  exactly: the same thickness, the same colour, no gap. Leave 16 to 30px of ground above the line: on the very edge of the
+  window the sign looks cut off.
 - **Stage:** too much on the dark part. It holds the period and the key figures. Lists, filters and forms go on the paper.
 - **Sum:** a sum that does not add up, because one part is rounded or missing. Name the rest as a line of its own.
 - **Night:** black with one bright accent and a glow. That is the picture every AI makes. Put it beside plain grey and name its
@@ -62,7 +63,8 @@ These hold for a look of your own as well.
 - **Tray:** five small cards with a tiny chart each, a greeting, an upgrade box. Fewer trays, one big. Pale bars keep an edge
   in the full colour, or they are too weak to see.
 - **Till:** long texts, which are slow to read in equal widths, and small capitals to look technical.
-- **Poster:** praise in place of the programme. Price, date, place and the form are on the first screen.
+- **Poster:** praise in place of the programme. Price, date, place and the form are on the first screen. Large names
+  between lines: put the capitals in the middle, or they stick to the line above.
 
 ## Typefaces
 
