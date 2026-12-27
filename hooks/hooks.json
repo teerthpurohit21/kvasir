@@ -1,0 +1,17 @@
+{
+  "description": "Kvasir code quality watcher: advice on each edit. Never blocks. Set KVASIR_WATCH=off to silence it.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/skills/code-quality/scripts/watch.js\" || exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

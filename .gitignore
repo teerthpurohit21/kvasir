@@ -1,0 +1,4 @@
+# working notes: which installed skill gave what. Private, never published.
+notes/
+node_modules/
+.env*
