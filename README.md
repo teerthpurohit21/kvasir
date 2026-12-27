@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.webp">
-    <img src="docs/readme/banner-light.webp" width="880" alt="Kvasir. From an idea to software you can trust. Thirteen coloured strips hang from one heavy line, one for each skill, as long as the skill has text: build, frontend, backend, database, security, code-quality, code-review, yama, shani, debug, ship, video and handoff.">
+    <img src="docs/readme/banner-light.webp" width="880" alt="Kvasir. From an idea to software you can trust. Beside the name, written in runes and in letters, the face of Kvasir from Norse myth: plaited auburn hair, a calm look, and a beard of thirteen coloured strands. Each strand is a skill, as long as that skill has text: yama, debug, code-review, security, backend, database, frontend, code-quality, build, ship, handoff, video and shani.">
   </picture>
 </p>
 
@@ -194,7 +194,8 @@ agent reads from it go to your AI provider.
 <summary><b>Why these names?</b></summary>
 
 In Norse myth, Kvasir was made from a mix of all the gods and was the wisest being alive. This project is mixed the same way: books,
-hundreds of public skills, and lessons from real projects, boiled down to one small set. The sign on the banner says Kvasir in Hindi.
+hundreds of public skills, and lessons from real projects, boiled down to one small set. That is him on the banner, with his name in
+runes. His beard is the thirteen skills, each strand as long as that skill has text.
 Yama and Shani are named after Hindu gods who judge what people did.
 
 </details>
